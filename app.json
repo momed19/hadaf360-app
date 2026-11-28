@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "Hadaf 360",
+    "slug": "hadaf360",
+    "scheme": "hadaf360",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#001E28",
+    "splash": { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#001E28" },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "bundleIdentifier": "com.hadaf360.app",
+      "supportsTablet": true,
+      "buildNumber": "1",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.hadaf360.app",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#001E28" },
+      "permissions": []
+    },
+    "locales": { "ar": "./assets/locale-ar.json" },
+    "extra": { "site": "https://hadaf360.blogspot.com/" }
+  }
+}
