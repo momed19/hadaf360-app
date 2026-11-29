@@ -1,6 +1,7 @@
 // Hadaf 360 — Today: live & scheduled matches grouped by league
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, RefreshControl, Pressable, ActivityIndicator, StyleSheet, AppState } from 'react-native';
+import Text from '../components/Text';
+import { View, ScrollView, RefreshControl, Pressable, ActivityIndicator, StyleSheet, AppState } from 'react-native';
 import { useApp, longDate } from '../i18n';
 import { LEAGUES, leagueName } from '../data/leagues';
 import { day, dropDay } from '../data/api';

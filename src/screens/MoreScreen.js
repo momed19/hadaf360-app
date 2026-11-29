@@ -1,6 +1,7 @@
 // Hadaf 360 — More: language, theme, contact, legal
 import React from 'react';
-import { View, Text, ScrollView, Linking, Pressable, StyleSheet } from 'react-native';
+import Text from '../components/Text';
+import { View, ScrollView, Linking, Pressable, StyleSheet } from 'react-native';
 import { useApp } from '../i18n';
 import { Chips, row } from '../components/ui';
 

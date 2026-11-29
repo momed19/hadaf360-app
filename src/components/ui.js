@@ -1,6 +1,7 @@
 // Hadaf 360 — shared UI pieces
 import React, { useState } from 'react';
-import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
+import { View, Image, Pressable, StyleSheet } from 'react-native';
+import Text from './Text';
 import { useApp } from '../i18n';
 import { leagueLogo, leagueName } from '../data/leagues';
 import { teamName } from '../data/names';

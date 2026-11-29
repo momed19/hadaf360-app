@@ -1,6 +1,8 @@
 // Hadaf 360 — app entry: header, bottom tabs, stack for detail screens
 import React from 'react';
-import { I18nManager, View, Text } from 'react-native';
+import { I18nManager, View, ActivityIndicator } from 'react-native';
+import Text, { cairo } from './src/components/Text';
+import { useFonts, Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold } from '@expo-google-fonts/cairo';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
@@ -39,7 +41,7 @@ function Tabs() {
       headerTitle: () => <Logo />, headerTitleAlign: 'center',
       tabBarActiveTintColor: c.acc, tabBarInactiveTintColor: c.muted,
       tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line },
-      tabBarLabelStyle: { fontWeight: '700', fontSize: 11 }
+      tabBarLabelStyle: { fontFamily: cairo('700'), fontSize: 11 }
     }}>
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: t('today'), tabBarIcon: icon('football') }} />
       <Tab.Screen name="Leagues" component={Placeholder} initialParams={{ title: t('leagues') }} options={{ title: t('leagues'), tabBarIcon: icon('trophy') }} />
@@ -57,7 +59,7 @@ function Root() {
   return (
     <NavigationContainer theme={theme}>
       <StatusBar style="light" />
-      <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: c.head }, headerTintColor: '#fff', headerTitleStyle: { fontWeight: '800' } }}>
+      <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: c.head }, headerTintColor: '#fff', headerTitleStyle: { fontFamily: cairo('800') } }}>
         <Stack.Screen name="Home" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="League" component={Placeholder} options={{ title: '' }} />
         <Stack.Screen name="Match" component={Placeholder} options={{ title: '' }} />
@@ -67,6 +69,10 @@ function Root() {
 }
 
 export default function App() {
+  const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
+  if (!fontsLoaded) {
+    return <View style={{ flex: 1, backgroundColor: '#001E28', alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={ACC} /></View>;
+  }
   return (
     <SafeAreaProvider>
       <AppProvider><Root /></AppProvider>

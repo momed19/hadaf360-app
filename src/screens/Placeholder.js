@@ -1,6 +1,7 @@
 // Hadaf 360 — screens arriving in the next phases
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import Text from '../components/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '../i18n';
 
