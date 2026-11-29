@@ -2,7 +2,7 @@
 
 Expo (React Native), one codebase for Android + iOS. Data = same sources as the website (ESPN, TheSportsDB).
 
-## Phase 1 — structure + Today screen (done, untested on device)
+## Phase 1 — structure + Today screen (done, verified running in Snack web preview 2026-11-29)
 - App.js: header logo, bottom tabs (Today, Leagues, Bot, News, More), stack for League/Match.
 - src/i18n.js: ar/fr/en, theme (auto/light/dark), favourites, stored with AsyncStorage. RTL handled manually (native RTL disabled).
 - src/data: leagues.js, api.js (day/fixtures/results), names.js (Arabic club names, copied from the website).
@@ -15,3 +15,6 @@ Expo (React Native), one codebase for Android + iOS. Data = same sources as the 
 3. Bot (Poisson prediction), News (blog feed + match reports), prayer times + salawat banner.
 4. Goal notifications (Expo push + Google Apps Script poller).
 5. Store prep: EAS build via GitHub Actions, store listing, screenshots, privacy.
+
+## Testing
+- Snack: `perl tools/snack.pl 58.0.0` prints a new snack id → https://snack.expo.dev/<id> (Snack git import is disabled; react-native-screens/svg must not be pinned in Snack).
