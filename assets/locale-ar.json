@@ -1,1 +1,4 @@
-{ "CFBundleDisplayName": "هدف 360" }
+{
+  "ios": { "CFBundleDisplayName": "هدف 360" },
+  "android": { "app_name": "هدف 360" }
+}
