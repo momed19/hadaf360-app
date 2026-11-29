@@ -14,6 +14,9 @@ import { ACC } from './src/theme';
 import TodayScreen from './src/screens/TodayScreen';
 import MoreScreen from './src/screens/MoreScreen';
 import Placeholder from './src/screens/Placeholder';
+import LeaguesScreen from './src/screens/LeaguesScreen';
+import LeagueScreen from './src/screens/LeagueScreen';
+import MatchScreen from './src/screens/MatchScreen';
 
 // we lay out right-to-left ourselves (per chosen language), so keep the native layout LTR
 try { I18nManager.allowRTL(false); I18nManager.forceRTL(false); } catch (e) { /* ignore */ }
@@ -44,7 +47,7 @@ function Tabs() {
       tabBarLabelStyle: { fontFamily: cairo('700'), fontSize: 11 }
     }}>
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: t('today'), tabBarIcon: icon('football') }} />
-      <Tab.Screen name="Leagues" component={Placeholder} initialParams={{ title: t('leagues') }} options={{ title: t('leagues'), tabBarIcon: icon('trophy') }} />
+      <Tab.Screen name="Leagues" component={LeaguesScreen} options={{ title: t('leagues'), tabBarIcon: icon('trophy') }} />
       <Tab.Screen name="Bot" component={Placeholder} initialParams={{ title: t('bot') }} options={{ title: t('bot'), tabBarIcon: icon('hardware-chip') }} />
       <Tab.Screen name="News" component={Placeholder} initialParams={{ title: t('news') }} options={{ title: t('news'), tabBarIcon: icon('newspaper') }} />
       <Tab.Screen name="More" component={MoreScreen} options={{ title: t('more'), tabBarIcon: icon('settings') }} />
@@ -61,8 +64,8 @@ function Root() {
       <StatusBar style="light" />
       <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: c.head }, headerTintColor: '#fff', headerTitleStyle: { fontFamily: cairo('800') } }}>
         <Stack.Screen name="Home" component={Tabs} options={{ headerShown: false }} />
-        <Stack.Screen name="League" component={Placeholder} options={{ title: '' }} />
-        <Stack.Screen name="Match" component={Placeholder} options={{ title: '' }} />
+        <Stack.Screen name="League" component={LeagueScreen} options={{ title: '' }} />
+        <Stack.Screen name="Match" component={MatchScreen} options={{ title: '' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

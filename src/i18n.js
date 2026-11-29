@@ -50,7 +50,7 @@ export function AppProvider({ children }) {
     const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
     return {
       lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs,
-      t: (k) => (T[lang] && T[lang][k]) || T.ar[k] || k,
+      t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || T.ar[k] || T2.ar[k] || k,
       loc: lang === 'ar' ? 'ar-u-nu-latn' : lang,
       setLang: (l) => { setLangS(l); AsyncStorage.setItem('lang', l).catch(() => {}); },
       setMode: (m) => { setModeS(m); AsyncStorage.setItem('mode', m).catch(() => {}); },
@@ -72,3 +72,22 @@ const DAYS = { ar: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأ�
 const MONTHS = { ar: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] };
 export function longDate(t, lang) { const d = new Date(t); return DAYS[lang][d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[lang][d.getMonth()]; }
 export function shortDate(t, lang) { const d = new Date(t); return d.getDate() + ' ' + MONTHS[lang][d.getMonth()]; }
+
+// phase 2 strings (leagues, league page, match centre)
+export const T2 = {
+  ar: { fixtures: 'المباريات', table: 'الترتيب', results: 'النتائج', team: 'الفريق', p: 'لعب', wn: 'ف', dr: 'ت', ls: 'خ', gd: 'فارق', pts: 'نقاط',
+    mt_sum: 'الملخص', mt_form: 'آخر المباريات', mt_h2h: 'المواجهات', mt_table: 'الترتيب', events: 'أحداث المباراة', stats: 'إحصائيات المباراة',
+    poss: 'الاستحواذ', shots: 'التسديدات', sot: 'على المرمى', corners: 'الركنيات', fouls: 'الأخطاء', offs: 'تسلل', yc: 'إنذارات', rc: 'طرد',
+    h2h: 'المواجهات المباشرة (آخر 3 مواسم)', noH2h: 'لا توجد مواجهات مباشرة متاحة في المواسم الأخيرة.', noEvents: 'لا توجد أهداف أو بطاقات بعد.', notStarted: 'المباراة لم تبدأ بعد.',
+    assist: 'تمريرة', out: 'خروج', in: 'دخول', pen: 'ضربة جزاء', og: 'ضد مرماه', draw: 'تعادل', analyse: 'حلّل بالبوت', round: 'الجولة', addFav: 'المفضلة', W: 'ف', D: 'ت', L: 'خ' },
+  fr: { fixtures: 'Calendrier', table: 'Classement', results: 'Résultats', team: 'Équipe', p: 'J', wn: 'G', dr: 'N', ls: 'P', gd: 'Diff', pts: 'Pts',
+    mt_sum: 'Résumé', mt_form: 'Forme', mt_h2h: 'Face-à-face', mt_table: 'Classement', events: 'Faits du match', stats: 'Statistiques',
+    poss: 'Possession', shots: 'Tirs', sot: 'Cadrés', corners: 'Corners', fouls: 'Fautes', offs: 'Hors-jeu', yc: 'Jaunes', rc: 'Rouges',
+    h2h: 'Face-à-face (3 dernières saisons)', noH2h: 'Aucun face-à-face disponible.', noEvents: 'Aucun but ni carton pour l’instant.', notStarted: 'Le match n’a pas commencé.',
+    assist: 'Passe', out: 'Sortie', in: 'Entrée', pen: 'pén.', og: 'csc', draw: 'Nul', analyse: 'Analyser', round: 'Journée', addFav: 'Favori', W: 'V', D: 'N', L: 'D' },
+  en: { fixtures: 'Fixtures', table: 'Table', results: 'Results', team: 'Team', p: 'P', wn: 'W', dr: 'D', ls: 'L', gd: 'GD', pts: 'Pts',
+    mt_sum: 'Summary', mt_form: 'Form', mt_h2h: 'H2H', mt_table: 'Table', events: 'Match events', stats: 'Match stats',
+    poss: 'Possession', shots: 'Shots', sot: 'On target', corners: 'Corners', fouls: 'Fouls', offs: 'Offsides', yc: 'Yellow', rc: 'Red',
+    h2h: 'Head to head (last 3 seasons)', noH2h: 'No head-to-head games available.', noEvents: 'No goals or cards yet.', notStarted: 'The match has not started.',
+    assist: 'Assist', out: 'Out', in: 'In', pen: 'pen', og: 'OG', draw: 'Draw', analyse: 'Analyse', round: 'Round', addFav: 'Favourite', W: 'W', D: 'D', L: 'L' }
+};

@@ -84,3 +84,75 @@ export async function results(L) {
   if (L.s === 't') return cached('rs-' + L.id, 15, async () => tsList(await getJSON(tsdb() + 'eventspastleague.php?id=' + L.t), L.id).sort((x, y) => y.t - x.t));
   return (await espnMonths(L, months([0, -1, -2]))).filter((m) => m.st === 'post' && !m.off).sort((x, y) => y.t - x.t).slice(0, 40);
 }
+
+/* ---------- standings → [{ name, rows:[{r,id,n,l,p,w,d,ls,gf,ga,gd,pts,zc,zn}] }] ---------- */
+function season() { const t = new Date(), y = t.getFullYear(); return t.getMonth() >= 6 ? y + '-' + (y + 1) : (y - 1) + '-' + y; }
+function zoneColor(txt) { txt = String(txt || ''); if (/relegat/i.test(txt)) return '#E11D48'; if (/champions|promot|knockout|round of 16/i.test(txt)) return '#16A34A'; if (/europa|conference|confed|play-?off|qualif/i.test(txt)) return '#2563EB'; return ''; }
+export async function table(L) {
+  if (L.s === 't') {
+    return cached('tb-' + L.id, 30, async () => {
+      const j = await getJSON(tsdb() + 'lookuptable.php?l=' + L.t + '&s=' + season());
+      const rows = ((j && j.table) || []).map((r) => ({ r: +r.intRank, n: r.strTeam, l: r.strBadge || '', p: r.intPlayed, w: r.intWin, d: r.intDraw, ls: r.intLoss, gf: r.intGoalsFor, ga: r.intGoalsAgainst, gd: r.intGoalDifference, pts: r.intPoints, zn: r.strDescription || '', zc: zoneColor(r.strDescription) }));
+      return rows.length ? [{ name: '', rows }] : [];
+    });
+  }
+  return cached('tb-' + L.id, 30, async () => {
+    const j = await espnV2('sports/soccer/' + L.id + '/standings');
+    const groups = (j && j.children) || [];
+    return groups.map((g) => {
+      const rows = ((g.standings && g.standings.entries) || []).map((en) => {
+        const s = {}; (en.stats || []).forEach((x) => { s[x.name] = x.displayValue != null ? x.displayValue : x.value; });
+        const tm = en.team || {}, nt = en.note || {};
+        return { r: +s.rank || 0, id: tm.id, n: tm.shortDisplayName || tm.displayName || '', l: tm.logos && tm.logos[0] ? tm.logos[0].href : '', p: s.gamesPlayed, w: s.wins, d: s.ties, ls: s.losses, gf: s.pointsFor, ga: s.pointsAgainst, gd: s.pointDifferential, pts: s.points, zc: nt.color ? '#' + String(nt.color).replace('#', '') : '', zn: nt.description || '' };
+      }).sort((x, y) => (x.r || 99) - (y.r || 99) || (+y.pts) - (+x.pts));
+      return { name: groups.length > 1 ? String(g.name || '').replace(/^\d{4}(-\d{2})?\s*/, '') : '', rows };
+    }).filter((g) => g.rows.length);
+  });
+}
+async function espnV2(path) { return getJSON('https://site.api.espn.com/apis/v2/' + path, { fallback: 'https://site.web.api.espn.com/apis/v2/' + path }); }
+
+/* ---------- one ESPN match: stats, events, venue, last five → { m, teams, ev, venue, form } ---------- */
+const KM = { 'corner-awarded': 'corner', foul: 'foul', offside: 'offs', 'shot-on-target': 'son', 'shot-off-target': 'soff', 'shot-blocked': 'sblk', substitution: 'sub', kickoff: 'ko', halftime: 'ht', 'start-2nd-half': 's2', 'end-regular-time': 'ft', 'full-time': 'ft', 'end-of-match': 'ft' };
+export async function summary(L, id, fresh) {
+  if (fresh) cache.delete('sm-' + id);
+  return cached('sm-' + id, 1, async () => {
+    const j = await espn('site/v2/sports/soccer/' + L.id + '/summary?event=' + encodeURIComponent(id));
+    const out = { teams: {}, ev: [], form: {}, venue: '' };
+    ((j.boxscore && j.boxscore.teams) || []).forEach((tm) => {
+      const s = {}; (tm.statistics || []).forEach((x) => { s[x.name] = parseFloat(x.displayValue); });
+      out.teams[(tm.team || {}).id] = { poss: s.possessionPct, shots: s.totalShots, sot: s.shotsOnTarget, corners: s.wonCorners, fouls: s.foulsCommitted, yc: s.yellowCards, rc: s.redCards, off: s.offsides };
+    });
+    const hc = j.header && j.header.competitions && j.header.competitions[0];
+    if (hc) out.m = nEspn({ id, date: hc.date, competitions: [hc] }, L.id);
+    const v = j.gameInfo && j.gameInfo.venue; if (v) out.venue = (v.fullName || '') + (v.address && v.address.city ? ' · ' + v.address.city : '');
+    (j.keyEvents || []).forEach((e) => {
+      const ty = String((e.type && e.type.type) || '');
+      const k = e.scoringPlay ? (/own/.test(ty) ? 'og' : /penalty/.test(ty) ? 'pen' : 'goal') : /red/.test(ty) ? 'rc' : /yellow/.test(ty) ? 'yc' : (KM[ty] || '');
+      if (!k) return;
+      const p = e.participants || [], card = k === 'yc' || k === 'rc';
+      out.ev.push({ k, min: (e.clock && e.clock.displayValue) || '', per: (e.period || {}).number || 0, tm: (e.team || {}).id, who: p[0] && p[0].athlete ? p[0].athlete.displayName : '', as: !card && p[1] && p[1].athlete ? p[1].athlete.displayName : '', x: e.fieldPositionX, y: e.fieldPositionY });
+    });
+    (j.lastFiveGames || []).forEach((g) => {
+      const tid = (g.team || {}).id;
+      out.form[tid] = (g.events || []).map((e) => { const home = e.homeTeamId === tid, op = e.opponent || {}; return { t: +new Date(e.gameDate), home, op: op.displayName || '', ol: op.logo || '', my: home ? e.homeTeamScore : e.awayTeamScore, their: home ? e.awayTeamScore : e.homeTeamScore, r: e.gameResult || '' }; });
+    });
+    return out;
+  });
+}
+
+/* ---------- head to head: home team's league schedule, last 3 seasons ---------- */
+export async function h2h(L, hId, aId) {
+  const t0 = new Date(), cur = t0.getMonth() >= 6 ? t0.getFullYear() : t0.getFullYear() - 1;
+  const res = await Promise.allSettled([cur, cur - 1, cur - 2].map((y) => cached('sch-' + L.id + hId + y, y === cur ? 30 : 600, async () =>
+    evList(await espn('site/v2/sports/soccer/' + L.id + '/teams/' + encodeURIComponent(hId) + '/schedule?season=' + y), L.id).filter((m) => m.st === 'post'))));
+  return uniq([].concat(...res.map((r) => (r.status === 'fulfilled' ? r.value : []))))
+    .filter((m) => (m.h.id === hId && m.a.id === aId) || (m.h.id === aId && m.a.id === hId)).sort((x, y) => y.t - x.t);
+}
+
+/* ---------- find a TheSportsDB match (free key = few events) ---------- */
+export async function findMatch(L, id) {
+  const base = new Date(); base.setHours(12, 0, 0, 0);
+  for (const k of [0, 1, -1]) { try { const m = (await day(L, addDays(base, k))).find((x) => x.id === id); if (m) return m; } catch (e) { /* next */ } }
+  for (const fn of [fixtures, results]) { try { const m = (await fn(L)).find((x) => x.id === id); if (m) return m; } catch (e) { /* next */ } }
+  return null;
+}
