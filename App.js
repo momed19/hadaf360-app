@@ -8,15 +8,17 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
 import { AppProvider, useApp } from './src/i18n';
 import { ACC } from './src/theme';
 import TodayScreen from './src/screens/TodayScreen';
 import MoreScreen from './src/screens/MoreScreen';
-import Placeholder from './src/screens/Placeholder';
 import LeaguesScreen from './src/screens/LeaguesScreen';
 import LeagueScreen from './src/screens/LeagueScreen';
 import MatchScreen from './src/screens/MatchScreen';
+import NewsScreen from './src/screens/NewsScreen';
+import { BotList, Predict } from './src/screens/BotScreen';
+import TabBar from './src/components/TabBar';
+import { PrayerBar, Salawat } from './src/components/Prayer';
 
 // we lay out right-to-left ourselves (per chosen language), so keep the native layout LTR
 try { I18nManager.allowRTL(false); I18nManager.forceRTL(false); } catch (e) { /* ignore */ }
@@ -35,28 +37,27 @@ function Logo() {
   );
 }
 
-function Tabs() {
-  const { c, t, rtl } = useApp();
+function TopHeader() {
+  const { c } = useApp();
   const insets = useSafeAreaInsets();
-  const icon = (name) => ({ color, focused }) => <Ionicons name={focused ? name : name + '-outline'} size={23} color={color} />;
-  // in Arabic the first tab ("Today") sits on the right
-  const tabs = [
-    { name: 'Today', component: TodayScreen, title: t('today'), icon: 'football' },
-    { name: 'Leagues', component: LeaguesScreen, title: t('leagues'), icon: 'trophy' },
-    { name: 'Bot', component: Placeholder, title: t('bot'), icon: 'hardware-chip' },
-    { name: 'News', component: Placeholder, title: t('news'), icon: 'newspaper' },
-    { name: 'More', component: MoreScreen, title: t('more'), icon: 'settings' }
-  ];
-  if (rtl) tabs.reverse();
   return (
-    <Tab.Navigator initialRouteName="Today" screenOptions={{
-      headerStyle: { backgroundColor: c.head, borderBottomColor: ACC, borderBottomWidth: 3 },
-      headerTitle: () => <Logo />, headerTitleAlign: 'center',
-      tabBarActiveTintColor: c.acc, tabBarInactiveTintColor: c.muted,
-      tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line, height: 66 + insets.bottom, paddingTop: 6, paddingBottom: 8 + insets.bottom },
-      tabBarLabelStyle: { fontFamily: cairo('700'), fontSize: 11.5, lineHeight: 18, marginTop: 2 }
-    }}>
-      {tabs.map((x) => <Tab.Screen key={x.name} name={x.name} component={x.component} initialParams={{ title: x.title }} options={{ title: x.title, tabBarIcon: icon(x.icon) }} />)}
+    <View style={{ backgroundColor: c.head, paddingTop: insets.top }}>
+      <View style={{ height: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: ACC }}><Logo /></View>
+      <Salawat />
+      <PrayerBar />
+    </View>
+  );
+}
+
+function Tabs() {
+  const { t } = useApp();
+  return (
+    <Tab.Navigator initialRouteName="Today" tabBar={(p) => <TabBar {...p} />} screenOptions={{ header: () => <TopHeader /> }}>
+      <Tab.Screen name="Today" component={TodayScreen} options={{ title: t('today') }} />
+      <Tab.Screen name="Leagues" component={LeaguesScreen} options={{ title: t('leagues') }} />
+      <Tab.Screen name="Bot" component={BotList} options={{ title: t('bot') }} />
+      <Tab.Screen name="News" component={NewsScreen} options={{ title: t('news') }} />
+      <Tab.Screen name="More" component={MoreScreen} options={{ title: t('more') }} />
     </Tab.Navigator>
   );
 }
@@ -72,6 +73,7 @@ function Root() {
         <Stack.Screen name="Home" component={Tabs} options={{ headerShown: false }} />
         <Stack.Screen name="League" component={LeagueScreen} options={{ title: '' }} />
         <Stack.Screen name="Match" component={MatchScreen} options={{ title: '' }} />
+        <Stack.Screen name="Predict" component={Predict} options={{ title: '' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

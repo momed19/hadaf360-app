@@ -50,7 +50,7 @@ export function AppProvider({ children }) {
     const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
     return {
       lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs,
-      t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || T.ar[k] || T2.ar[k] || k,
+      t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || (T3[lang] && T3[lang][k]) || T.ar[k] || T2.ar[k] || T3.ar[k] || k,
       loc: lang === 'ar' ? 'ar-u-nu-latn' : lang,
       setLang: (l) => { setLangS(l); AsyncStorage.setItem('lang', l).catch(() => {}); },
       setMode: (m) => { setModeS(m); AsyncStorage.setItem('mode', m).catch(() => {}); },
@@ -90,4 +90,23 @@ export const T2 = {
     poss: 'Possession', shots: 'Shots', sot: 'On target', corners: 'Corners', fouls: 'Fouls', offs: 'Offsides', yc: 'Yellow', rc: 'Red',
     h2h: 'Head to head (last 3 seasons)', noH2h: 'No head-to-head games available.', noEvents: 'No goals or cards yet.', notStarted: 'The match has not started.',
     assist: 'Assist', out: 'Out', in: 'In', pen: 'pen', og: 'OG', draw: 'Draw', analyse: 'Analyse', round: 'Round', addFav: 'Favourite', W: 'W', D: 'D', L: 'L' }
+};
+
+// phase 3 strings (bot, news, prayer)
+export const T3 = {
+  ar: { botTitle: 'بوت تحليل المباراة', botIntro: 'اختر مباراة جارية أو قادمة، وسيحللها البوت إحصائياً ويقدّر النتيجة النهائية.', predicted: 'النتيجة المتوقعة', winH: 'فوز المضيف', winA: 'فوز الضيف', otherScores: 'نتائج محتملة أخرى', xg: 'الأهداف المتوقعة', reading: 'قراءة البوت',
+    disclaimer: 'تقدير إحصائي آلي للترفيه والمعلومة فقط، وليس نصيحة للمراهنة.', noBot: 'لا توجد مباريات جارية أو قادمة اليوم.', reports: 'تقارير المباريات', articles: 'مقالات', report: 'تقرير', readMore: 'اقرأ المقال',
+    nextPrayer: 'الصلاة القادمة', adhan: 'حان الآن موعد أذان', inT: 'بعد', hh: 'س', mm: 'د', salawat: 'صلِّ على النبي ﷺ · اللهم صلِّ وسلِّم وبارك على نبينا محمد',
+    rForm: (h, a, rh, ra) => `${h} في المركز ${rh.r} (${rh.pts} نقطة)، و${a} في المركز ${ra.r} (${ra.pts} نقطة).`, rDom: (x, a, b) => `${x} يتفوق في التسديدات على المرمى (${a} مقابل ${b}).`, rEven: 'المباراة متكافئة في الفرص حتى الآن.',
+    rRed: 'الطرد يغيّر موازين المباراة وتم احتسابه.', rTime: (r) => `تبقّى حوالي ${r} دقيقة.`, rPre: 'المباراة لم تبدأ: التوقع مبني على مستوى الفريقين وعامل الأرض.', rBase: 'لا تتوفر إحصائيات كافية، فاعتمد البوت على المعدلات العامة.', rMost: (s, p) => `النتيجة الأقرب: ${s} باحتمال ${p}%.` },
+  fr: { botTitle: 'Bot d’analyse', botIntro: 'Choisissez un match en cours ou à venir : le bot estime le score final.', predicted: 'Score estimé', winH: 'Victoire domicile', winA: 'Victoire extérieur', otherScores: 'Autres scores probables', xg: 'Buts attendus', reading: 'Lecture du bot',
+    disclaimer: 'Estimation statistique automatique, à titre informatif. Pas un conseil de pari.', noBot: 'Aucun match en cours ou à venir aujourd’hui.', reports: 'Rapports de match', articles: 'Articles', report: 'Rapport', readMore: 'Lire l’article',
+    nextPrayer: 'Prochaine prière', adhan: 'C’est l’heure de l’adhan :', inT: 'dans', hh: 'h', mm: 'min', salawat: 'صلِّ على النبي ﷺ · اللهم صلِّ وسلِّم وبارك على نبينا محمد',
+    rForm: (h, a, rh, ra) => `${h} est ${rh.r}e (${rh.pts} pts), ${a} est ${ra.r}e (${ra.pts} pts).`, rDom: (x, a, b) => `${x} domine les tirs cadrés (${a} contre ${b}).`, rEven: 'Match équilibré en occasions.',
+    rRed: 'Le carton rouge est pris en compte.', rTime: (r) => `Il reste environ ${r} minutes.`, rPre: 'Avant-match : niveau des équipes et avantage du terrain.', rBase: 'Peu de données : moyennes générales utilisées.', rMost: (s, p) => `Score le plus probable : ${s} (${p}%).` },
+  en: { botTitle: 'Match analysis bot', botIntro: 'Pick a live or upcoming match and the bot estimates the final score.', predicted: 'Predicted score', winH: 'Home win', winA: 'Away win', otherScores: 'Other likely scores', xg: 'Expected goals', reading: 'Bot reading',
+    disclaimer: 'Automatic statistical estimate for information only. Not betting advice.', noBot: 'No live or upcoming matches today.', reports: 'Match reports', articles: 'Articles', report: 'Report', readMore: 'Read article',
+    nextPrayer: 'Next prayer', adhan: 'It is now time for', inT: 'in', hh: 'h', mm: 'min', salawat: 'صلِّ على النبي ﷺ · اللهم صلِّ وسلِّم وبارك على نبينا محمد',
+    rForm: (h, a, rh, ra) => `${h} sit ${rh.r} (${rh.pts} pts), ${a} sit ${ra.r} (${ra.pts} pts).`, rDom: (x, a, b) => `${x} lead shots on target (${a} vs ${b}).`, rEven: 'Chances are even so far.',
+    rRed: 'The red card is factored in.', rTime: (r) => `About ${r} minutes remain.`, rPre: 'Pre-match: team form and home advantage.', rBase: 'Limited data: general averages used.', rMost: (s, p) => `Most likely score: ${s} (${p}%).` }
 };

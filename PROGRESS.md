@@ -12,6 +12,8 @@ Expo (React Native), one codebase for Android + iOS. Data = same sources as the 
 
 ## Phase 2 — Leagues, League page (fixtures/table/results), Match centre (tracker, events, stats, form, H2H, table) — written, untested
 
+## Phase 3 — custom tab bar, prayer bar + salawat strip, Bot (list + Poisson prediction), News (slider, small cards, reports, articles) — written, untested
+
 ## Next phases
 2. Leagues list + League screen (fixtures / table / results) + Match centre (events, stats, form, H2H, animated pitch).
 3. Bot (Poisson prediction), News (blog feed + match reports), prayer times + salawat banner.
