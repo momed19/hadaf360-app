@@ -6,8 +6,8 @@ sub rd { local $/; open my $f, '<:raw', $_[0] or die "$_[0]"; scalar <$f> }
 sub js { my $s = shift; $s =~ s/\\/\\\\/g; $s =~ s/"/\\"/g; $s =~ s/\n/\\n/g; $s =~ s/\r//g; $s =~ s/\t/\\t/g; $s =~ s/([\x00-\x1f])/sprintf('\\u%04x', ord $1)/ge; $s }
 my @files = ('App.js', map { s{^\./}{}r } split /\n/, `find ./src -name '*.js' | sort`);
 my $code = join ',', map { '"' . js($_) . '":{"type":"CODE","contents":"' . js(rd($_)) . '"}' } @files;
-my %deps = ('@expo/vector-icons' => '*', '@react-native-async-storage/async-storage' => '*', '@react-navigation/bottom-tabs' => '^7.0.0', '@react-navigation/native' => '^7.0.0',
-  '@react-navigation/native-stack' => '^7.0.0', 'expo-status-bar' => '*', 'react-native-safe-area-context' => '*', 'react-native-screens' => '*', 'react-native-svg' => '*');
+my %deps = ('@expo/vector-icons' => '^15.0.2', '@react-native-async-storage/async-storage' => '2.2.0', '@react-navigation/bottom-tabs' => '^7.0.0', '@react-navigation/native' => '^7.0.0',
+  '@react-navigation/native-stack' => '^7.0.0', 'expo-status-bar' => '~58.0.5', 'react-native-safe-area-context' => '~5.11.1', 'react-native-screens' => '~4.30.1', 'react-native-svg' => '15.16.0');
 my $dep1 = join ',', map { "\"$_\":\"$deps{$_}\"" } sort keys %deps;
 my $dep2 = join ',', map { "\"$_\":{\"version\":\"$deps{$_}\"}" } sort keys %deps;
 my $body = '{"manifest":{"sdkVersion":"' . $sdk . '","name":"Hadaf 360","description":"Hadaf 360 football app","dependencies":{' . $dep1 . '}},"code":{' . $code . '},"dependencies":{' . $dep2 . '},"isDraft":false}';
