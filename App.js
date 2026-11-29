@@ -1,5 +1,5 @@
 // Hadaf 360 — app entry: header, bottom tabs, stack for detail screens
-import React from 'react';
+import React, { useEffect } from 'react';
 import { I18nManager, View, ActivityIndicator } from 'react-native';
 import Text, { cairo } from './src/components/Text';
 import { useFonts, Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold } from '@expo-google-fonts/cairo';
@@ -21,6 +21,7 @@ import { BotList, Predict } from './src/screens/BotScreen';
 import CupsScreen, { CupScreen } from './src/screens/CupsScreen';
 import { TablePredict, Dream } from './src/screens/PredictScreen';
 import TabBar from './src/components/TabBar';
+import { initAds, AdBanner } from './src/ads';
 import { PrayerBar, Salawat } from './src/components/Prayer';
 
 // we lay out right-to-left ourselves (per chosen language), so keep the native layout LTR
@@ -56,7 +57,7 @@ function TopHeader() {
 function Tabs() {
   const { t } = useApp();
   return (
-    <Tab.Navigator initialRouteName="Today" tabBar={(p) => <TabBar {...p} />} screenOptions={{ header: () => <TopHeader /> }}>
+    <Tab.Navigator initialRouteName="Today" tabBar={(p) => <View><AdBanner /><TabBar {...p} /></View>} screenOptions={{ header: () => <TopHeader /> }}>
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: t('today') }} />
       <Tab.Screen name="Leagues" component={LeaguesScreen} options={{ title: t('leagues') }} />
       <Tab.Screen name="Bot" component={BotList} options={{ title: t('bot') }} />
@@ -90,6 +91,7 @@ function Root() {
 
 export default function App() {
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
+  useEffect(() => { initAds(); }, []);
   if (!fontsLoaded) {
     return <View style={{ flex: 1, backgroundColor: '#001E28', alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={ACC} /></View>;
   }

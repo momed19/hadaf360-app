@@ -7,6 +7,7 @@ import * as MediaLibrary from 'expo-media-library';
 import Text from './Text';
 import { useApp } from '../i18n';
 import { ACC, NAVY } from '../theme';
+import { maybeInter } from '../ads';
 
 export function LogoMark({ size = 30 }) {
   return (
@@ -72,7 +73,7 @@ export function PosterModal({ visible, onClose, render }) {
     setBusy(false);
   };
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} onDismiss={maybeInter}>
       <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.82)', justifyContent: 'center', alignItems: 'center', padding: 16 }}>
         <ScrollView contentContainerStyle={{ alignItems: 'center', gap: 12 }}>
           <View ref={ref} collapsable={false} style={{ borderRadius: 4, overflow: 'hidden' }}>{visible ? render(P) : null}</View>
@@ -81,7 +82,7 @@ export function PosterModal({ visible, onClose, render }) {
             {busy ? <ActivityIndicator color={c.acc} /> : <>
               <Btn label={'⬇️ ' + t('saveImg')} onPress={save} primary />
               <Btn label={'📤 ' + t('share')} onPress={share} />
-              <Btn label="✕" onPress={onClose} />
+              <Btn label="✕" onPress={() => { onClose(); setTimeout(maybeInter, 400); }} />
             </>}
           </View>
         </ScrollView>

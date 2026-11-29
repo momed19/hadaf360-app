@@ -26,6 +26,7 @@
     "expo-sharing": "~58.0.0",
     "expo-media-library": "~58.0.0",
     "react-native-view-shot": "^4.0.3",
+    "react-native-google-mobile-ads": "*",
     "react": "19.3.0",
     "react-native": "0.88.1",
     "react-native-safe-area-context": "~5.11.1",

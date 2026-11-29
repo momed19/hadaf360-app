@@ -9,6 +9,7 @@ import { teamName } from '../data/names';
 import { Crest, Score, LeagueIcon, Chips, MatchRow, row } from '../components/ui';
 import Table from '../components/Table';
 import Pitch, { evIcon } from '../components/Pitch';
+import { maybeInter } from '../ads';
 
 const num = (x) => { x = parseFloat(x); return isNaN(x) ? 0 : x; };
 
@@ -40,6 +41,7 @@ export default function MatchScreen({ route, navigation }) {
     } catch (e) { setErr(true); }
   };
   useEffect(() => { load(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { maybeInter(); }, []); // rare interstitial when leaving a match
   // live refresh every 30 s
   const live = info && info.m.st === 'in';
   const liveRef = useRef(live); liveRef.current = live;

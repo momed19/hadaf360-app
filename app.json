@@ -40,6 +40,13 @@
     },
     "plugins": [
       [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-2397143523502677~8193386915",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ],
+      [
         "expo-media-library",
         {
           "photosPermission": "Hadaf 360 saves your prediction images to your photos.",
