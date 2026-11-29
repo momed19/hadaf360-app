@@ -44,5 +44,6 @@ jobs:
             git commit -m "Link EAS project" || true
             git push || true
           fi
-      - name: Build (credentials are generated and stored by Expo on the first run)
-        run: yes | script -qefc "eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --no-wait" /dev/null
+      - name: Build on EAS (signing key already stored on Expo servers)
+        timeout-minutes: 15
+        run: eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --non-interactive --no-wait
