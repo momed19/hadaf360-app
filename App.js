@@ -4,7 +4,7 @@ import { I18nManager, View, ActivityIndicator } from 'react-native';
 import Text, { cairo } from './src/components/Text';
 import { useFonts, Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold } from '@expo-google-fonts/cairo';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -36,21 +36,27 @@ function Logo() {
 }
 
 function Tabs() {
-  const { c, t } = useApp();
-  const icon = (name) => ({ color, size, focused }) => <Ionicons name={focused ? name : name + '-outline'} size={size} color={color} />;
+  const { c, t, rtl } = useApp();
+  const insets = useSafeAreaInsets();
+  const icon = (name) => ({ color, focused }) => <Ionicons name={focused ? name : name + '-outline'} size={23} color={color} />;
+  // in Arabic the first tab ("Today") sits on the right
+  const tabs = [
+    { name: 'Today', component: TodayScreen, title: t('today'), icon: 'football' },
+    { name: 'Leagues', component: LeaguesScreen, title: t('leagues'), icon: 'trophy' },
+    { name: 'Bot', component: Placeholder, title: t('bot'), icon: 'hardware-chip' },
+    { name: 'News', component: Placeholder, title: t('news'), icon: 'newspaper' },
+    { name: 'More', component: MoreScreen, title: t('more'), icon: 'settings' }
+  ];
+  if (rtl) tabs.reverse();
   return (
-    <Tab.Navigator screenOptions={{
+    <Tab.Navigator initialRouteName="Today" screenOptions={{
       headerStyle: { backgroundColor: c.head, borderBottomColor: ACC, borderBottomWidth: 3 },
       headerTitle: () => <Logo />, headerTitleAlign: 'center',
       tabBarActiveTintColor: c.acc, tabBarInactiveTintColor: c.muted,
-      tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line },
-      tabBarLabelStyle: { fontFamily: cairo('700'), fontSize: 11 }
+      tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line, height: 66 + insets.bottom, paddingTop: 6, paddingBottom: 8 + insets.bottom },
+      tabBarLabelStyle: { fontFamily: cairo('700'), fontSize: 11.5, lineHeight: 18, marginTop: 2 }
     }}>
-      <Tab.Screen name="Today" component={TodayScreen} options={{ title: t('today'), tabBarIcon: icon('football') }} />
-      <Tab.Screen name="Leagues" component={LeaguesScreen} options={{ title: t('leagues'), tabBarIcon: icon('trophy') }} />
-      <Tab.Screen name="Bot" component={Placeholder} initialParams={{ title: t('bot') }} options={{ title: t('bot'), tabBarIcon: icon('hardware-chip') }} />
-      <Tab.Screen name="News" component={Placeholder} initialParams={{ title: t('news') }} options={{ title: t('news'), tabBarIcon: icon('newspaper') }} />
-      <Tab.Screen name="More" component={MoreScreen} options={{ title: t('more'), tabBarIcon: icon('settings') }} />
+      {tabs.map((x) => <Tab.Screen key={x.name} name={x.name} component={x.component} initialParams={{ title: x.title }} options={{ title: x.title, tabBarIcon: icon(x.icon) }} />)}
     </Tab.Navigator>
   );
 }
