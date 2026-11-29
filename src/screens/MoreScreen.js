@@ -6,7 +6,7 @@ import { useApp } from '../i18n';
 import { Chips, row } from '../components/ui';
 
 export default function MoreScreen() {
-  const { c, t, rtl, lang, setLang, mode, setMode } = useApp();
+  const { c, t, rtl, lang, setLang, mode, setMode, alerts, setAlerts, favs } = useApp();
   const al = { textAlign: rtl ? 'right' : 'left' };
   const Section = ({ title, children }) => (
     <View style={[st.card, { backgroundColor: c.card, borderColor: c.line, alignItems: rtl ? 'flex-end' : 'flex-start' }]}>
@@ -25,6 +25,10 @@ export default function MoreScreen() {
       </Section>
       <Section title={t('theme')}>
         <Chips value={mode} onChange={setMode} items={[['system', t('system')], ['light', t('lightT')], ['dark', t('darkT')]]} />
+      </Section>
+      <Section title={'⚽ ' + t('goalAlerts')}>
+        <Chips value={alerts ? 'on' : 'off'} onChange={(v) => setAlerts(v === 'on')} items={[['on', t('on')], ['off', t('off')]]} />
+        <Text style={[{ color: c.muted, marginTop: 8, fontSize: 13 }, al]}>{t('goalAlertsHint')}{favs.length ? '  ★ ' + favs.length : ''}</Text>
       </Section>
       <Section title={t('contact')}>
         <Text style={[{ color: c.muted, marginBottom: 8 }, al]}>{t('about')}</Text>

@@ -20,9 +20,10 @@
       "package": "com.hadaf360.app",
       "versionCode": 1,
       "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#001E28" },
-      "permissions": []
+      "permissions": ["VIBRATE", "POST_NOTIFICATIONS"]
     },
     "locales": { "ar": "./assets/locale-ar.json" },
-    "extra": { "site": "https://hadaf360.blogspot.com/" }
+    "extra": { "site": "https://hadaf360.blogspot.com/", "pushUrl": "" },
+    "plugins": [["expo-notifications", { "color": "#FF0046" }]]
   }
 }

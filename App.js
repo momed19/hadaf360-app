@@ -5,7 +5,8 @@ import Text, { cairo } from './src/components/Text';
 import { useFonts, Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold } from '@expo-google-fonts/cairo';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
+import GoalAlerts from './src/notify/GoalAlerts';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AppProvider, useApp } from './src/i18n';
@@ -25,6 +26,7 @@ try { I18nManager.allowRTL(false); I18nManager.forceRTL(false); } catch (e) { /*
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+const navRef = createNavigationContainerRef();
 
 function Logo() {
   return (
@@ -67,7 +69,7 @@ function Root() {
   const base = c.dark ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, primary: c.acc, background: c.bg, card: c.card, text: c.ink, border: c.line } };
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer ref={navRef} theme={theme}>
       <StatusBar style="light" />
       <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: c.head }, headerTintColor: '#fff', headerTitleStyle: { fontFamily: cairo('800') } }}>
         <Stack.Screen name="Home" component={Tabs} options={{ headerShown: false }} />
@@ -75,6 +77,7 @@ function Root() {
         <Stack.Screen name="Match" component={MatchScreen} options={{ title: '' }} />
         <Stack.Screen name="Predict" component={Predict} options={{ title: '' }} />
       </Stack.Navigator>
+      <GoalAlerts navigation={navRef} />
     </NavigationContainer>
   );
 }

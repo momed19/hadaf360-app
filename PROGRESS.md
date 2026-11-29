@@ -14,6 +14,8 @@ Expo (React Native), one codebase for Android + iOS. Data = same sources as the 
 
 ## Phase 3 — custom tab bar, prayer bar + salawat strip, Bot (list + Poisson prediction), News (slider, small cards, reports, articles) — written, untested
 
+## Phase 4 — goal alerts: in-app banner + vibration + local notification (works in Expo Go while open); remote push via server/push-server.gs (Apps Script web app, every 1 min, quota-saving skip) — needs EAS projectId + pushUrl at build time
+
 ## Next phases
 2. Leagues list + League screen (fixtures / table / results) + Match centre (events, stats, form, H2H, animated pitch).
 3. Bot (Poisson prediction), News (blog feed + match reports), prayer times + salawat banner.

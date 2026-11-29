@@ -11,7 +11,7 @@ const T = {
     live: 'مباشر', ht: 'استراحة', ft: 'انتهت', soon: 'لم تبدأ', noMatches: 'لا توجد مباريات في هذا اليوم ضمن دورياتنا.', noLive: 'لا توجد مباريات جارية الآن.',
     noFav: 'لا توجد مباريات لفرقك المفضلة.', unavailable: 'البيانات غير متاحة حالياً.', retry: 'إعادة المحاولة', updated: 'تحديث تلقائي كل دقيقة',
     europe: 'أوروبا', arab: 'المغرب والخليج', africa: 'أفريقيا', asia: 'آسيا', soonScreen: 'هذه الشاشة قيد البناء وستصل في التحديث القادم.',
-    language: 'اللغة', theme: 'المظهر', system: 'تلقائي', lightT: 'فاتح', darkT: 'داكن', about: 'نتائج مباشرة، ترتيب الدوريات، وتوقع النتائج.', contact: 'تواصل معنا'
+    goalAlerts: 'تنبيهات الأهداف', goalAlertsHint: 'اضغط النجمة بجانب فريقك في صفحة المباراة، وسنُنبّهك عند كل هدف.', on: 'مفعّلة', off: 'متوقفة', language: 'اللغة', theme: 'المظهر', system: 'تلقائي', lightT: 'فاتح', darkT: 'داكن', about: 'نتائج مباشرة، ترتيب الدوريات، وتوقع النتائج.', contact: 'تواصل معنا'
   },
   fr: {
     today: "Aujourd'hui", leagues: 'Ligues', bot: 'Bot', news: 'Actus', more: 'Plus',
@@ -19,7 +19,7 @@ const T = {
     live: 'Live', ht: 'Mi-temps', ft: 'Terminé', soon: 'À venir', noMatches: 'Aucun match ce jour dans nos ligues.', noLive: 'Aucun match en cours.',
     noFav: 'Aucun match de vos équipes favorites.', unavailable: 'Données indisponibles.', retry: 'Réessayer', updated: 'Mise à jour chaque minute',
     europe: 'Europe', arab: 'Maroc & Golfe', africa: 'Afrique', asia: 'Asie', soonScreen: 'Cet écran arrive dans la prochaine mise à jour.',
-    language: 'Langue', theme: 'Thème', system: 'Auto', lightT: 'Clair', darkT: 'Sombre', about: 'Scores en direct, classements et pronostics.', contact: 'Contact'
+    goalAlerts: 'Alertes de buts', goalAlertsHint: 'Touchez l’étoile près de votre équipe dans la page du match.', on: 'Activées', off: 'Désactivées', language: 'Langue', theme: 'Thème', system: 'Auto', lightT: 'Clair', darkT: 'Sombre', about: 'Scores en direct, classements et pronostics.', contact: 'Contact'
   },
   en: {
     today: 'Today', leagues: 'Leagues', bot: 'Bot', news: 'News', more: 'More',
@@ -27,7 +27,7 @@ const T = {
     live: 'Live', ht: 'HT', ft: 'FT', soon: 'Upcoming', noMatches: 'No matches on this day in our leagues.', noLive: 'No live matches right now.',
     noFav: 'No matches for your favourite teams.', unavailable: 'Data unavailable right now.', retry: 'Retry', updated: 'Auto-updates every minute',
     europe: 'Europe', arab: 'Morocco & Gulf', africa: 'Africa', asia: 'Asia', soonScreen: 'This screen arrives in the next update.',
-    language: 'Language', theme: 'Theme', system: 'Auto', lightT: 'Light', darkT: 'Dark', about: 'Live scores, tables and predictions.', contact: 'Contact us'
+    goalAlerts: 'Goal alerts', goalAlertsHint: 'Tap the star next to your team on the match page.', on: 'On', off: 'Off', language: 'Language', theme: 'Theme', system: 'Auto', lightT: 'Light', darkT: 'Dark', about: 'Live scores, tables and predictions.', contact: 'Contact us'
   }
 };
 
@@ -38,18 +38,21 @@ export function AppProvider({ children }) {
   const [lang, setLangS] = useState('ar');
   const [mode, setModeS] = useState('system'); // system | light | dark
   const [favs, setFavs] = useState([]);
+  const [alerts, setAlertsS] = useState(true);
   useEffect(() => {
-    AsyncStorage.multiGet(['lang', 'mode', 'favs']).then((kv) => {
+    AsyncStorage.multiGet(['lang', 'mode', 'favs', 'alerts']).then((kv) => {
       const m = Object.fromEntries(kv);
       if (m.lang && T[m.lang]) setLangS(m.lang);
       if (m.mode) setModeS(m.mode);
+      if (m.alerts === '0') setAlertsS(false);
       try { if (m.favs) setFavs(JSON.parse(m.favs)); } catch (e) { /* ignore */ }
     }).catch(() => {});
   }, []);
   const value = useMemo(() => {
     const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
     return {
-      lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs,
+      lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs, alerts,
+      setAlerts: (v) => { setAlertsS(v); AsyncStorage.setItem('alerts', v ? '1' : '0').catch(() => {}); },
       t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || (T3[lang] && T3[lang][k]) || T.ar[k] || T2.ar[k] || T3.ar[k] || k,
       loc: lang === 'ar' ? 'ar-u-nu-latn' : lang,
       setLang: (l) => { setLangS(l); AsyncStorage.setItem('lang', l).catch(() => {}); },
@@ -60,7 +63,7 @@ export function AppProvider({ children }) {
         setFavs(next); AsyncStorage.setItem('favs', JSON.stringify(next)).catch(() => {});
       }
     };
-  }, [lang, mode, scheme, favs]);
+  }, [lang, mode, scheme, favs, alerts]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
