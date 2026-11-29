@@ -18,6 +18,8 @@ import LeagueScreen from './src/screens/LeagueScreen';
 import MatchScreen from './src/screens/MatchScreen';
 import NewsScreen from './src/screens/NewsScreen';
 import { BotList, Predict } from './src/screens/BotScreen';
+import CupsScreen, { CupScreen } from './src/screens/CupsScreen';
+import { TablePredict, Dream } from './src/screens/PredictScreen';
 import TabBar from './src/components/TabBar';
 import { PrayerBar, Salawat } from './src/components/Prayer';
 
@@ -76,6 +78,10 @@ function Root() {
         <Stack.Screen name="League" component={LeagueScreen} options={{ title: '' }} />
         <Stack.Screen name="Match" component={MatchScreen} options={{ title: '' }} />
         <Stack.Screen name="Predict" component={Predict} options={{ title: '' }} />
+        <Stack.Screen name="Cups" component={CupsScreen} options={{ title: '' }} />
+        <Stack.Screen name="Cup" component={CupScreen} options={{ title: '' }} />
+        <Stack.Screen name="TablePredict" component={TablePredict} options={{ title: '' }} />
+        <Stack.Screen name="Dream" component={Dream} options={{ title: '' }} />
       </Stack.Navigator>
       <GoalAlerts navigation={navRef} />
     </NavigationContainer>

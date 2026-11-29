@@ -7,7 +7,7 @@ sub js { my $s = shift; $s =~ s/\\/\\\\/g; $s =~ s/"/\\"/g; $s =~ s/\n/\\n/g; $s
 my @files = ('App.js', map { s{^\./}{}r } split /\n/, `find ./src -name '*.js' | sort`);
 my $code = join ',', map { '"' . js($_) . '":{"type":"CODE","contents":"' . js(rd($_)) . '"}' } @files;
 my %deps = ('expo-constants' => '~58.0.16', 'expo-device' => '~58.0.5', 'expo-notifications' => '~58.1.10', '@expo-google-fonts/cairo' => '^0.4.2', 'expo-font' => '~58.0.12', '@expo/vector-icons' => '^15.0.2', '@react-native-async-storage/async-storage' => '2.2.0', '@react-navigation/bottom-tabs' => '^7.0.0', '@react-navigation/native' => '^7.0.0',
-  '@react-navigation/native-stack' => '^7.0.0', 'expo-status-bar' => '~58.0.5', 'react-native-safe-area-context' => '~5.11.1');
+  '@react-navigation/native-stack' => '^7.0.0', 'expo-status-bar' => '~58.0.5', 'expo-sharing' => '*', 'expo-media-library' => '*', 'react-native-view-shot' => '*', 'react-native-safe-area-context' => '~5.11.1');
 my $dep1 = join ',', map { "\"$_\":\"$deps{$_}\"" } sort keys %deps;
 my $dep2 = join ',', map { "\"$_\":{\"version\":\"$deps{$_}\"}" } sort keys %deps;
 my $body = '{"manifest":{"sdkVersion":"' . $sdk . '","name":"Hadaf 360","description":"Hadaf 360 football app","dependencies":{' . $dep1 . '}},"code":{' . $code . '},"dependencies":{' . $dep2 . '},"isDraft":false}';

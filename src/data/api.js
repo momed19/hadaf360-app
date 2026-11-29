@@ -136,6 +136,14 @@ export async function summary(L, id, fresh) {
       const tid = (g.team || {}).id;
       out.form[tid] = (g.events || []).map((e) => { const home = e.homeTeamId === tid, op = e.opponent || {}; return { t: +new Date(e.gameDate), home, op: op.displayName || '', ol: op.logo || '', my: home ? e.homeTeamScore : e.awayTeamScore, their: home ? e.awayTeamScore : e.homeTeamScore, r: e.gameResult || '' }; });
     });
+    out.lu = {};
+    (j.rosters || []).forEach((rs) => {
+      const tid = (rs.team || {}).id; if (!tid || !rs.roster || !rs.roster.length) return;
+      const pl = (p) => { const a = p.athlete || {}; return { n: a.shortName || a.displayName || '', no: p.jersey || '', pos: (p.position && p.position.abbreviation) || '', place: +p.formationPlace || 0, out: !!p.subbedOut, inn: !!p.subbedIn }; };
+      const xi = rs.roster.filter((p) => p.starter).map(pl).sort((x, y) => x.place - y.place);
+      const subs = rs.roster.filter((p) => !p.starter).map(pl).sort((x, y) => (y.inn ? 1 : 0) - (x.inn ? 1 : 0));
+      out.lu[tid] = { f: String(rs.formation || ''), xi, subs };
+    });
     return out;
   });
 }
@@ -155,4 +163,25 @@ export async function findMatch(L, id) {
   for (const k of [0, 1, -1]) { try { const m = (await day(L, addDays(base, k))).find((x) => x.id === id); if (m) return m; } catch (e) { /* next */ } }
   for (const fn of [fixtures, results]) { try { const m = (await fn(L)).find((x) => x.id === id); if (m) return m; } catch (e) { /* next */ } }
   return null;
+}
+
+/* ---------- top scorers (ESPN core API leaders → goals) ---------- */
+export async function scorers(L) {
+  if (L.s !== 'e') return null;
+  const now = new Date(), yr = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
+  return cached('sco-' + L.id + yr, 360, async () => {
+    const j = await getJSON('https://sports.core.api.espn.com/v2/sports/soccer/leagues/' + L.id + '/seasons/' + yr + '/types/1/leaders');
+    const cat = (j.categories || []).find((c) => c.name === 'goalsLeaders');
+    const ls = cat && cat.leaders ? cat.leaders.slice(0, 20) : [];
+    const rows = await Promise.all(ls.map(async (ld) => {
+      const aref = String((ld.athlete && ld.athlete.$ref) || '').replace(/^http:/, 'https:');
+      const tid = (String((ld.team && ld.team.$ref) || '').match(/teams\/(\d+)/) || [])[1] || '';
+      const mt = String(ld.displayValue || '').match(/Matches:\s*(\d+)/);
+      let n = '', flag = '';
+      if (aref) { try { const a = await getJSON(aref); n = a.displayName || a.fullName || ''; flag = (a.flag && a.flag.href) || ''; } catch (e) { /* skip */ } }
+      return { g: Math.round(ld.value), p: mt ? mt[1] : '', tid, n, flag };
+    }));
+    rows.sort((x, y) => y.g - x.g).forEach((x, i) => { x.r = i + 1; });
+    return rows;
+  });
 }

@@ -7,7 +7,9 @@ import { LEAGUES, leagueById, leagueName } from '../data/leagues';
 import { day } from '../data/api';
 import { news } from '../data/extra';
 import { teamName } from '../data/names';
-import { Crest, Score, LeagueIcon, row } from '../components/ui';
+import { Crest, Score, LeagueIcon, Chips, row } from '../components/ui';
+
+const kindOf = (s) => (/^موعد مباراة/.test(s) ? 'pre' : /ملخص ونتيجة مباراة/.test(s) ? 'sum' : '');
 
 export default function NewsScreen({ navigation }) {
   const { c, t, rtl, lang } = useApp();
@@ -16,6 +18,7 @@ export default function NewsScreen({ navigation }) {
   const [reps, setReps] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
   const [idx, setIdx] = useState(0);
+  const [cat, setCat] = useState('all');
   const slider = useRef(null);
   const W = Math.min(width, 900) - 28;
   const al = { textAlign: rtl ? 'right' : 'left' };
@@ -52,9 +55,29 @@ export default function NewsScreen({ navigation }) {
   const titleOf = (it) => (it.k === 'post' ? it.p.title : t('report') + ': ' + teamName(it.m.h.n, lang) + ' ' + it.m.h.s + ' - ' + it.m.a.s + ' ' + teamName(it.m.a.n, lang));
   const labOf = (it) => (it.k === 'post' ? it.p.lab || t('news') : leagueName(leagueById(it.m.lg), lang));
 
+  const chips = <View style={{ alignItems: rtl ? 'flex-end' : 'flex-start', marginBottom: 12 }}><Chips value={cat} onChange={setCat} items={[['all', t('nAll')], ['pre', '📰 ' + t('nPre')], ['sum', '✍️ ' + t('nSum')]]} /></View>;
+  if (cat !== 'all') {
+    const fl = posts.filter((p) => kindOf(p.title) === cat);
+    return (
+      <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ padding: 14, paddingBottom: 30, alignSelf: 'center', width: '100%', maxWidth: 928 }}>
+        {chips}
+        {fl.length ? fl.map((p, i) => (
+          <Pressable key={i} onPress={() => openPost(p)} style={[st.rowCard, { flexDirection: row(rtl), backgroundColor: c.card, borderColor: c.line }]}>
+            <View style={st.rowImg}>{visual({ k: 'post', p })}</View>
+            <View style={{ flex: 1, gap: 3 }}>
+              <Text style={[{ color: cat === 'pre' ? '#0A7D4F' : c.acc, fontSize: 11.5, fontWeight: '800' }, al]}>{cat === 'pre' ? t('nPre') : t('report')}{p.lab ? ' · ' + p.lab : ''}</Text>
+              <Text numberOfLines={2} style={[{ color: c.ink, fontWeight: '700', fontSize: 14.5 }, al]}>{p.title}</Text>
+              <Text style={[{ color: c.muted, fontSize: 12 }, al]}>{shortDate(p.t, lang)}</Text>
+            </View>
+          </Pressable>
+        )) : <Text style={{ color: c.muted, textAlign: 'center', padding: 26 }}>{t('nEmpty')}</Text>}
+      </ScrollView>
+    );
+  }
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={{ padding: 14, paddingBottom: 30, alignSelf: 'center', width: '100%', maxWidth: 928 }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={c.acc} colors={[c.acc]} />}>
+      {chips}
       {hero.length ? (
         <View style={[st.hero, { width: W, height: W * 0.56 }]}>
           <FlatList ref={slider} data={hero} horizontal pagingEnabled showsHorizontalScrollIndicator={false} keyExtractor={(_, i) => String(i)}

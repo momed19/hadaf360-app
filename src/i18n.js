@@ -53,7 +53,7 @@ export function AppProvider({ children }) {
     return {
       lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs, alerts,
       setAlerts: (v) => { setAlertsS(v); AsyncStorage.setItem('alerts', v ? '1' : '0').catch(() => {}); },
-      t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || (T3[lang] && T3[lang][k]) || T.ar[k] || T2.ar[k] || T3.ar[k] || k,
+      t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || (T3[lang] && T3[lang][k]) || (T4[lang] && T4[lang][k]) || T.ar[k] || T2.ar[k] || T3.ar[k] || T4.ar[k] || k,
       loc: lang === 'ar' ? 'ar-u-nu-latn' : lang,
       setLang: (l) => { setLangS(l); AsyncStorage.setItem('lang', l).catch(() => {}); },
       setMode: (m) => { setModeS(m); AsyncStorage.setItem('mode', m).catch(() => {}); },
@@ -79,17 +79,17 @@ export function shortDate(t, lang) { const d = new Date(t); return d.getDate() +
 // phase 2 strings (leagues, league page, match centre)
 export const T2 = {
   ar: { fixtures: 'المباريات', table: 'الترتيب', results: 'النتائج', team: 'الفريق', p: 'لعب', wn: 'ف', dr: 'ت', ls: 'خ', gd: 'فارق', pts: 'نقاط',
-    mt_sum: 'الملخص', mt_form: 'آخر المباريات', mt_h2h: 'المواجهات', mt_table: 'الترتيب', events: 'أحداث المباراة', stats: 'إحصائيات المباراة',
+    mt_sum: 'الملخص', mt_lineups: 'التشكيلات', subs: 'البدلاء', lineupNA: 'التشكيلة لم تُعلن بعد.', coachF: 'الخطة', scorers: 'الهدّافون', mt_form: 'آخر المباريات', mt_h2h: 'المواجهات', mt_table: 'الترتيب', events: 'أحداث المباراة', stats: 'إحصائيات المباراة',
     poss: 'الاستحواذ', shots: 'التسديدات', sot: 'على المرمى', corners: 'الركنيات', fouls: 'الأخطاء', offs: 'تسلل', yc: 'إنذارات', rc: 'طرد',
     h2h: 'المواجهات المباشرة (آخر 3 مواسم)', noH2h: 'لا توجد مواجهات مباشرة متاحة في المواسم الأخيرة.', noEvents: 'لا توجد أهداف أو بطاقات بعد.', notStarted: 'المباراة لم تبدأ بعد.',
     assist: 'تمريرة', out: 'خروج', in: 'دخول', pen: 'ضربة جزاء', og: 'ضد مرماه', draw: 'تعادل', analyse: 'حلّل بالبوت', round: 'الجولة', addFav: 'المفضلة', W: 'ف', D: 'ت', L: 'خ' },
   fr: { fixtures: 'Calendrier', table: 'Classement', results: 'Résultats', team: 'Équipe', p: 'J', wn: 'G', dr: 'N', ls: 'P', gd: 'Diff', pts: 'Pts',
-    mt_sum: 'Résumé', mt_form: 'Forme', mt_h2h: 'Face-à-face', mt_table: 'Classement', events: 'Faits du match', stats: 'Statistiques',
+    mt_sum: 'Résumé', mt_lineups: 'Compos', subs: 'Remplaçants', lineupNA: 'Composition pas encore annoncée.', coachF: 'Système', scorers: 'Buteurs', mt_form: 'Forme', mt_h2h: 'Face-à-face', mt_table: 'Classement', events: 'Faits du match', stats: 'Statistiques',
     poss: 'Possession', shots: 'Tirs', sot: 'Cadrés', corners: 'Corners', fouls: 'Fautes', offs: 'Hors-jeu', yc: 'Jaunes', rc: 'Rouges',
     h2h: 'Face-à-face (3 dernières saisons)', noH2h: 'Aucun face-à-face disponible.', noEvents: 'Aucun but ni carton pour l’instant.', notStarted: 'Le match n’a pas commencé.',
     assist: 'Passe', out: 'Sortie', in: 'Entrée', pen: 'pén.', og: 'csc', draw: 'Nul', analyse: 'Analyser', round: 'Journée', addFav: 'Favori', W: 'V', D: 'N', L: 'D' },
   en: { fixtures: 'Fixtures', table: 'Table', results: 'Results', team: 'Team', p: 'P', wn: 'W', dr: 'D', ls: 'L', gd: 'GD', pts: 'Pts',
-    mt_sum: 'Summary', mt_form: 'Form', mt_h2h: 'H2H', mt_table: 'Table', events: 'Match events', stats: 'Match stats',
+    mt_sum: 'Summary', mt_lineups: 'Lineups', subs: 'Substitutes', lineupNA: 'Lineups not announced yet.', coachF: 'Formation', scorers: 'Scorers', mt_form: 'Form', mt_h2h: 'H2H', mt_table: 'Table', events: 'Match events', stats: 'Match stats',
     poss: 'Possession', shots: 'Shots', sot: 'On target', corners: 'Corners', fouls: 'Fouls', offs: 'Offsides', yc: 'Yellow', rc: 'Red',
     h2h: 'Head to head (last 3 seasons)', noH2h: 'No head-to-head games available.', noEvents: 'No goals or cards yet.', notStarted: 'The match has not started.',
     assist: 'Assist', out: 'Out', in: 'In', pen: 'pen', og: 'OG', draw: 'Draw', analyse: 'Analyse', round: 'Round', addFav: 'Favourite', W: 'W', D: 'D', L: 'L' }
@@ -112,4 +112,23 @@ export const T3 = {
     nextPrayer: 'Next prayer', adhan: 'It is now time for', inT: 'in', hh: 'h', mm: 'min', salawat: 'صلِّ على النبي ﷺ · اللهم صلِّ وسلِّم وبارك على نبينا محمد',
     rForm: (h, a, rh, ra) => `${h} sit ${rh.r} (${rh.pts} pts), ${a} sit ${ra.r} (${ra.pts} pts).`, rDom: (x, a, b) => `${x} lead shots on target (${a} vs ${b}).`, rEven: 'Chances are even so far.',
     rRed: 'The red card is factored in.', rTime: (r) => `About ${r} minutes remain.`, rPre: 'Pre-match: team form and home advantage.', rBase: 'Limited data: general averages used.', rMost: (s, p) => `Most likely score: ${s} (${p}%).` }
+};
+
+// phase 6 strings (major tournaments, predictor, news sections)
+export const T4 = {
+  ar: { cupsT: 'البطولات الكبرى', cupsSub: 'كأس العالم وكأس أمم أوروبا وكأس أمم أفريقيا: النسخ السابقة، المجموعات، المباريات، الأدوار الإقصائية وسجل الأبطال.', intl: 'البطولات الكبرى', lastChamp: 'آخر بطل', editions: 'نسخ', nextEd: 'النسخة القادمة',
+    predT: 'توقّع من سيفوز!', predSub: 'اصنع توقّعك واحفظه صورةً بشعار هدف 360 لتشاركها مع أصدقائك.', cMatches: 'المباريات', cGroups: 'المجموعات', cBracket: 'الأدوار الإقصائية', cChamps: 'سجل الأبطال', predBtn: 'توقّع البطل',
+    group: 'المجموعة', champion: 'البطل', runnerUp: 'الوصيف', pens: 'ركلات الترجيح', rGroups: 'دور المجموعات', r32: 'دور الـ32', r16: 'دور الـ16', rQF: 'ربع النهائي', rSF: 'نصف النهائي', r3rd: 'المركز الثالث', rFinal: 'النهائي',
+    bkDetails: 'كل النتائج بالتفصيل', mostTitles: 'الأكثر تتويجاً', allFinals: 'كل النهائيات', histNote: 'ألقاب ألمانيا الغربية محسوبة ضمن ألمانيا، وزائير هي الكونغو الديمقراطية حالياً.',
+    predict: 'توقّع الترتيب', dreamShort: 'شجرة البطل', predHint: 'اضغط على فريق ثم على فريق آخر لتبديل مركزيهما، أو استعمل الأسهم ▲▼.', predImg: 'صورة توقّعي', predReset: 'الترتيب الحالي',
+    zChamp: 'البطل', zUcl: 'دوري الأبطال', zRel: 'الهبوط', zPlayoff: 'الملحق', zTop8: 'دور الـ16 مباشرة', zPo: 'الملحق الفاصل', zOut: 'الإقصاء',
+    dreamT: 'شجرة توقّعي', dreamPick: 'اختر 16 فريقاً', dreamPoolNote: 'القائمة من آخر نسخة وستُحدَّث بعد القرعة. الترتيب: الأول ضد الثاني، الثالث ضد الرابع…', dreamAuto: 'ملء تلقائي', dreamClear: 'مسح', dreamWin: 'اضغط على شعار الفائز في كل مواجهة',
+    myPred: 'توقّعي', season: 'موسم', imgFoot: 'توقّع أنت أيضاً على هدف 360', imgFail: 'تعذّر حفظ الصورة، حاول مجدداً', imgBkSub: 'من سيرفع الكأس؟ هذا توقّعي', saveImg: 'حفظ في المعرض', saved: 'تم حفظ الصورة في المعرض', share: 'مشاركة',
+    nAll: 'الكل', nPre: 'قبل المباراة', nSum: 'ملخصات', nEmpty: 'لا توجد مقالات في هذا القسم بعد.' },
+  fr: { cupsT: 'Grands tournois', intl: 'Grands tournois', lastChamp: 'Dernier champion', editions: 'éditions', nextEd: 'Prochaine', predT: 'Qui va gagner ?', cMatches: 'Matchs', cGroups: 'Groupes', cBracket: 'Phase finale', cChamps: 'Palmarès', predBtn: 'Pronostic',
+    group: 'Groupe', champion: 'Champion', runnerUp: 'Finaliste', pens: 'Tirs au but', rGroups: 'Groupes', r32: '16es', r16: '8es', rQF: 'Quarts', rSF: 'Demies', r3rd: '3e place', rFinal: 'Finale', predict: 'Pronostic', predImg: 'Mon pronostic', predReset: 'Actuel',
+    dreamAuto: 'Auto', dreamClear: 'Effacer', saveImg: 'Enregistrer', share: 'Partager', nAll: 'Tout', nPre: 'Avant-match', nSum: 'Résumés' },
+  en: { cupsT: 'Major tournaments', intl: 'Major tournaments', lastChamp: 'Last champion', editions: 'editions', nextEd: 'Next', predT: 'Who will win?', cMatches: 'Matches', cGroups: 'Groups', cBracket: 'Knockouts', cChamps: 'Roll of honour', predBtn: 'Predict',
+    group: 'Group', champion: 'Champion', runnerUp: 'Runner-up', pens: 'Penalties', rGroups: 'Group stage', r32: 'Round of 32', r16: 'Round of 16', rQF: 'Quarter-finals', rSF: 'Semi-finals', r3rd: 'Third place', rFinal: 'Final', predict: 'Predict', predImg: 'My prediction', predReset: 'Current',
+    dreamAuto: 'Auto fill', dreamClear: 'Clear', saveImg: 'Save to gallery', share: 'Share', nAll: 'All', nPre: 'Previews', nSum: 'Reports' }
 };

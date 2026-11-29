@@ -16,6 +16,8 @@ export const LEAGUES = [
   { id: 'afc.asian.cup', g: 'asia', s: 'e', ar: 'كأس آسيا', fr: "Coupe d'Asie", en: 'AFC Asian Cup', c: '#1F5FA8' },
   { id: 'caf.champions', g: 'africa', s: 'e', ar: 'دوري أبطال أفريقيا', fr: 'Ligue des champions CAF', en: 'CAF Champions League', c: '#0B6B3A', lo: 'e:2391' },
   { id: 'caf.confed', g: 'africa', s: 'e', ar: 'كأس الكونفدرالية الأفريقية', fr: 'Coupe de la Confédération', en: 'CAF Confederation Cup', c: '#B7791F' },
+  { id: 'fifa.world', g: 'intl', s: 'e', ar: 'كأس العالم', fr: 'Coupe du monde', en: 'FIFA World Cup', c: '#8A1538', lo: 'e:4' },
+  { id: 'uefa.euro', g: 'intl', s: 'e', ar: 'كأس أمم أوروبا', fr: "Championnat d'Europe", en: 'UEFA Euro', c: '#143CDB', lo: 'e:74' },
   { id: 'caf.nations', g: 'africa', s: 'e', ar: 'كأس أمم أفريقيا', fr: "Coupe d'Afrique des nations", en: 'Africa Cup of Nations', c: '#C05621', lo: 'e:76' }
 ];
 export const GROUPS = ['europe', 'arab', 'africa', 'asia'];

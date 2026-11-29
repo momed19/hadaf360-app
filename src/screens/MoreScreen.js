@@ -34,6 +34,8 @@ export default function MoreScreen() {
         <Text style={[{ color: c.muted, marginBottom: 8 }, al]}>{t('about')}</Text>
         {link('Contactez.mooi@gmail.com', 'mailto:Contactez.mooi@gmail.com')}
         {link('hadaf360.blogspot.com', 'https://hadaf360.blogspot.com/')}
+        {link(lang === 'ar' ? 'من نحن' : lang === 'fr' ? 'À propos' : 'About', 'https://hadaf360.blogspot.com/p/about.html')}
+        {link(lang === 'ar' ? 'شروط الاستخدام' : lang === 'fr' ? 'Conditions d’utilisation' : 'Terms of use', 'https://hadaf360.blogspot.com/p/terms.html')}
         {link(lang === 'ar' ? 'سياسة الخصوصية' : lang === 'fr' ? 'Confidentialité' : 'Privacy policy', 'https://hadaf360.blogspot.com/p/privacy.html')}
       </Section>
       <Text style={{ color: c.muted, fontSize: 12, textAlign: 'center' }}>Hadaf 360 · v1.0.0</Text>

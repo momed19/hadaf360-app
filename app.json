@@ -40,6 +40,14 @@
     },
     "plugins": [
       [
+        "expo-media-library",
+        {
+          "photosPermission": "Hadaf 360 saves your prediction images to your photos.",
+          "savePhotosPermission": "Hadaf 360 saves your prediction images to your photos.",
+          "isAccessMediaLocationEnabled": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",

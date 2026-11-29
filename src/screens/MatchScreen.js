@@ -122,6 +122,48 @@ export default function MatchScreen({ route, navigation }) {
         ) : null}
       </>
     );
+  } else if (tab === 'lineups') {
+    const one = (team) => {
+      const dd = (info.lu || {})[team.id];
+      if (!dd || !dd.xi || !dd.xi.length) return null;
+      const nums = String(dd.f).split('-').map((x) => +x).filter((x) => x > 0);
+      const lines = [1].concat(nums); const sum = lines.reduce((a, b) => a + b, 0);
+      let rows = []; let k = 0;
+      if (sum === dd.xi.length) { lines.forEach((nn) => { rows.push(dd.xi.slice(k, k + nn)); k += nn; }); } else { rows = [dd.xi]; }
+      return (
+        <View key={team.n} style={[st.card, { backgroundColor: c.card, borderColor: c.line, padding: 12 }]}>
+          <View style={{ flexDirection: row(rtl), alignItems: 'center', gap: 8, marginBottom: 8 }}>
+            <Crest uri={team.l} name={team.n} size={24} />
+            <Text style={{ flex: 1, color: c.ink, fontWeight: '800', ...al }}>{teamName(team.n, lang)}</Text>
+            {dd.f ? <Text style={{ color: c.muted, fontSize: 12 }}>{t('coachF')} {dd.f}</Text> : null}
+          </View>
+          <View style={{ backgroundColor: '#2E8B3E', borderRadius: 12, paddingVertical: 14, gap: 12 }}>
+            {rows.slice().reverse().map((r, ri) => (
+              <View key={ri} style={{ flexDirection: 'row', justifyContent: 'space-around' }}>
+                {r.map((p, pi) => (
+                  <View key={pi} style={{ alignItems: 'center', flex: 1 }}>
+                    <View style={[st.luDot, ri === rows.length - 1 && { backgroundColor: '#FFB400' }, p.out && { borderWidth: 2, borderColor: c.acc }]}><Text style={st.luNo}>{p.no}</Text></View>
+                    <Text numberOfLines={1} style={st.luName}>{p.n}</Text>
+                  </View>
+                ))}
+              </View>
+            ))}
+          </View>
+          {dd.subs.length ? (
+            <View style={{ flexDirection: row(rtl), flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+              {dd.subs.map((p, i) => (
+                <View key={i} style={[st.sub, { backgroundColor: c.card2, borderColor: p.inn ? c.win : c.line }]}>
+                  <Text style={{ color: c.muted, fontWeight: '800', fontSize: 11 }}>{p.no}</Text>
+                  <Text style={{ color: c.ink, fontSize: 12 }}>{p.n}</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </View>
+      );
+    };
+    const blocks = [one(m.h), one(m.a)].filter(Boolean);
+    body = blocks.length ? <>{blocks}</> : <Text style={[{ color: c.muted, padding: 16 }, al]}>{t('lineupNA')}</Text>;
   } else if (tab === 'form') {
     const block = (team) => {
       const list = info.form[team.id] || [];
@@ -192,7 +234,7 @@ export default function MatchScreen({ route, navigation }) {
         {info.venue ? <Text style={{ color: c.muted, fontSize: 12.5, textAlign: 'center', marginTop: 8 }}>📍 {info.venue}</Text> : null}
       </View>
       <View style={{ alignItems: 'center', marginBottom: 12 }}>
-        <Chips value={tab} onChange={setTab} items={[['sum', t('mt_sum')], ['form', t('mt_form')], ['h2h', t('mt_h2h')], ['table', t('mt_table')]]} />
+        <Chips value={tab} onChange={setTab} items={[['sum', t('mt_sum')], ['lineups', t('mt_lineups')], ['form', t('mt_form')], ['h2h', t('mt_h2h')], ['table', t('mt_table')]]} />
       </View>
       {body}
     </ScrollView>
@@ -200,6 +242,10 @@ export default function MatchScreen({ route, navigation }) {
 }
 
 const st = StyleSheet.create({
+  luDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  luNo: { color: '#001E28', fontWeight: '800', fontSize: 12 },
+  luName: { color: '#fff', fontSize: 10.5, fontWeight: '700', marginTop: 2, maxWidth: 70 },
+  sub: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 999, paddingVertical: 2, paddingHorizontal: 10 },
   card: { borderRadius: 16, borderWidth: 1, overflow: 'hidden', marginBottom: 12 },
   side: { flex: 1, alignItems: 'center', gap: 4 },
   star: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', marginTop: 4 },

@@ -24,3 +24,23 @@ Expo (React Native), one codebase for Android + iOS. Data = same sources as the 
 
 ## Testing
 - Snack: `perl tools/snack.pl 58.0.0` prints a new snack id → https://snack.expo.dev/<id> (Snack git import is disabled; react-native-screens/svg must not be pinned in Snack).
+
+## Phase 6 — website parity (2026-11-29, written, untested on a device)
+- data/cups.js: World Cup / Euro / AFCON editions (ESPN), groups, knockout tree, all-time finals; WC + Euro added to leagues.js (g: intl).
+- screens/CupsScreen.js: hub + CupScreen (years, matches by round, groups, TV-style bracket map, roll of honour, champion bar).
+- screens/PredictScreen.js: TablePredict (end-of-season ranking with zones, tap-to-swap + arrows, saved) and Dream (16-team bracket for cups and leagues, picks on the map).
+- components/BracketMap.js (react-native-svg) and components/Poster.js (4:5 poster with the logo; react-native-view-shot capture, expo-media-library save, expo-sharing share).
+- News: sections All / Previews / Reports (classified from the title). Leagues: tournaments row on top; league page buttons for predictor + bracket; cups redirect to CupScreen.
+- names.js synced from the website (national teams + more clubs).
+- New deps: expo-sharing, expo-media-library (plugin in app.json), react-native-view-shot. CI runs `expo install --fix`.
+- Test Snack: https://snack.expo.dev/gUWIES6gWsFugpbZEfDQC
+
+## Phase 6 — website parity (2026-11-29, written, untested on a device)
+- data/cups.js: World Cup / Euro / AFCON editions (ESPN), groups, knockout tree, all-time finals; WC + Euro added to leagues.js (g: intl).
+- screens/CupsScreen.js: hub + CupScreen (years, matches by round, groups, TV-style bracket map, roll of honour, champion bar).
+- screens/PredictScreen.js: TablePredict (end-of-season ranking with zones, tap-to-swap + arrows, saved) and Dream (16-team bracket for cups and leagues, picks on the map).
+- components/BracketMap.js (react-native-svg) and components/Poster.js (4:5 poster with the logo; react-native-view-shot capture, expo-media-library save, expo-sharing share).
+- News: sections All / Previews / Reports (classified from the title). Leagues: tournaments row on top; league page buttons for predictor + bracket; cups redirect to CupScreen.
+- names.js synced from the website (national teams + more clubs).
+- New deps: expo-sharing, expo-media-library (plugin in app.json), react-native-view-shot. CI runs `expo install --fix`.
+- Test Snack: https://snack.expo.dev/gUWIES6gWsFugpbZEfDQC
