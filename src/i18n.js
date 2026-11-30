@@ -39,21 +39,27 @@ export function AppProvider({ children }) {
   const [mode, setModeS] = useState('system'); // system | light | dark
   const [favs, setFavs] = useState([]);
   const [alerts, setAlertsS] = useState(true);
+  const [pins, setPins] = useState(['mar.1', 'uefa.champions', 'eng.1', 'esp.1']);
+  const [cols, setCols] = useState({});
   useEffect(() => {
-    AsyncStorage.multiGet(['lang', 'mode', 'favs', 'alerts']).then((kv) => {
+    AsyncStorage.multiGet(['lang', 'mode', 'favs', 'alerts', 'pins', 'cols']).then((kv) => {
       const m = Object.fromEntries(kv);
       if (m.lang && T[m.lang]) setLangS(m.lang);
       if (m.mode) setModeS(m.mode);
       if (m.alerts === '0') setAlertsS(false);
       try { if (m.favs) setFavs(JSON.parse(m.favs)); } catch (e) { /* ignore */ }
+      try { if (m.pins) setPins(JSON.parse(m.pins)); } catch (e) { /* ignore */ }
+      try { if (m.cols) setCols(JSON.parse(m.cols)); } catch (e) { /* ignore */ }
     }).catch(() => {});
   }, []);
   const value = useMemo(() => {
     const isDark = mode === 'dark' || (mode === 'system' && scheme === 'dark');
     return {
-      lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs, alerts,
+      lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs, alerts, pins, cols,
+      togglePin: (id) => { const next = pins.indexOf(id) >= 0 ? pins.filter((x) => x !== id) : pins.concat(id); setPins(next); AsyncStorage.setItem('pins', JSON.stringify(next)).catch(() => {}); },
+      toggleCol: (id) => { const next = { ...cols }; if (next[id]) delete next[id]; else next[id] = 1; setCols(next); AsyncStorage.setItem('cols', JSON.stringify(next)).catch(() => {}); },
       setAlerts: (v) => { setAlertsS(v); AsyncStorage.setItem('alerts', v ? '1' : '0').catch(() => {}); },
-      t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || (T3[lang] && T3[lang][k]) || (T4[lang] && T4[lang][k]) || T.ar[k] || T2.ar[k] || T3.ar[k] || T4.ar[k] || k,
+      t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || (T3[lang] && T3[lang][k]) || (T4[lang] && T4[lang][k]) || (T5[lang] && T5[lang][k]) || T.ar[k] || T2.ar[k] || T3.ar[k] || T4.ar[k] || T5.ar[k] || k,
       loc: lang === 'ar' ? 'ar-u-nu-latn' : lang,
       setLang: (l) => { setLangS(l); AsyncStorage.setItem('lang', l).catch(() => {}); },
       setMode: (m) => { setModeS(m); AsyncStorage.setItem('mode', m).catch(() => {}); },
@@ -63,7 +69,7 @@ export function AppProvider({ children }) {
         setFavs(next); AsyncStorage.setItem('favs', JSON.stringify(next)).catch(() => {});
       }
     };
-  }, [lang, mode, scheme, favs, alerts]);
+  }, [lang, mode, scheme, favs, alerts, pins, cols]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
@@ -116,7 +122,7 @@ export const T3 = {
 
 // phase 6 strings (major tournaments, predictor, news sections)
 export const T4 = {
-  ar: { cupsT: 'البطولات الكبرى', cupsSub: 'كأس العالم وكأس أمم أوروبا وكأس أمم أفريقيا: النسخ السابقة، المجموعات، المباريات، الأدوار الإقصائية وسجل الأبطال.', intl: 'البطولات الكبرى', lastChamp: 'آخر بطل', editions: 'نسخ', nextEd: 'النسخة القادمة',
+  ar: { zCafCl: 'أبطال أفريقيا', zCafCc: 'الكونفدرالية', zAfc: 'أبطال آسيا', zAfc2: 'أبطال آسيا 2', zGulf: 'أبطال الخليج', bmR16: 'دور 16', bmQF: 'الربع', bmSF: 'النصف', cupsT: 'البطولات الكبرى', cupsSub: 'كأس العالم وكأس أمم أوروبا وكأس أمم أفريقيا: النسخ السابقة، المجموعات، المباريات، الأدوار الإقصائية وسجل الأبطال.', intl: 'البطولات الكبرى', lastChamp: 'آخر بطل', editions: 'نسخ', nextEd: 'النسخة القادمة',
     predT: 'توقّع من سيفوز!', predSub: 'اصنع توقّعك واحفظه صورةً بشعار هدف 360 لتشاركها مع أصدقائك.', cMatches: 'المباريات', cGroups: 'المجموعات', cBracket: 'الأدوار الإقصائية', cChamps: 'سجل الأبطال', predBtn: 'توقّع البطل',
     group: 'المجموعة', champion: 'البطل', runnerUp: 'الوصيف', pens: 'ركلات الترجيح', rGroups: 'دور المجموعات', r32: 'دور الـ32', r16: 'دور الـ16', rQF: 'ربع النهائي', rSF: 'نصف النهائي', r3rd: 'المركز الثالث', rFinal: 'النهائي',
     bkDetails: 'كل النتائج بالتفصيل', mostTitles: 'الأكثر تتويجاً', allFinals: 'كل النهائيات', histNote: 'ألقاب ألمانيا الغربية محسوبة ضمن ألمانيا، وزائير هي الكونغو الديمقراطية حالياً.',
@@ -125,10 +131,23 @@ export const T4 = {
     dreamT: 'شجرة توقّعي', dreamPick: 'اختر 16 فريقاً', dreamPoolNote: 'القائمة من آخر نسخة وستُحدَّث بعد القرعة. الترتيب: الأول ضد الثاني، الثالث ضد الرابع…', dreamAuto: 'ملء تلقائي', dreamClear: 'مسح', dreamWin: 'اضغط على شعار الفائز في كل مواجهة',
     myPred: 'توقّعي', season: 'موسم', imgFoot: 'توقّع أنت أيضاً على هدف 360', imgFail: 'تعذّر حفظ الصورة، حاول مجدداً', imgBkSub: 'من سيرفع الكأس؟ هذا توقّعي', saveImg: 'حفظ في المعرض', saved: 'تم حفظ الصورة في المعرض', share: 'مشاركة',
     nAll: 'الكل', nPre: 'قبل المباراة', nSum: 'ملخصات', nEmpty: 'لا توجد مقالات في هذا القسم بعد.' },
-  fr: { cupsT: 'Grands tournois', intl: 'Grands tournois', lastChamp: 'Dernier champion', editions: 'éditions', nextEd: 'Prochaine', predT: 'Qui va gagner ?', cMatches: 'Matchs', cGroups: 'Groupes', cBracket: 'Phase finale', cChamps: 'Palmarès', predBtn: 'Pronostic',
+  fr: { zCafCl: 'Ligue des champions CAF', zCafCc: 'Coupe de la CAF', zAfc: 'Ligue des champions AFC', zAfc2: 'LDC AFC 2', zGulf: 'Ligue des champions du Golfe', bmR16: '8es', bmQF: 'Quarts', bmSF: 'Demies', cupsT: 'Grands tournois', intl: 'Grands tournois', lastChamp: 'Dernier champion', editions: 'éditions', nextEd: 'Prochaine', predT: 'Qui va gagner ?', cMatches: 'Matchs', cGroups: 'Groupes', cBracket: 'Phase finale', cChamps: 'Palmarès', predBtn: 'Pronostic',
     group: 'Groupe', champion: 'Champion', runnerUp: 'Finaliste', pens: 'Tirs au but', rGroups: 'Groupes', r32: '16es', r16: '8es', rQF: 'Quarts', rSF: 'Demies', r3rd: '3e place', rFinal: 'Finale', predict: 'Pronostic', predImg: 'Mon pronostic', predReset: 'Actuel',
     dreamAuto: 'Auto', dreamClear: 'Effacer', saveImg: 'Enregistrer', share: 'Partager', nAll: 'Tout', nPre: 'Avant-match', nSum: 'Résumés' },
-  en: { cupsT: 'Major tournaments', intl: 'Major tournaments', lastChamp: 'Last champion', editions: 'editions', nextEd: 'Next', predT: 'Who will win?', cMatches: 'Matches', cGroups: 'Groups', cBracket: 'Knockouts', cChamps: 'Roll of honour', predBtn: 'Predict',
+  en: { zCafCl: 'CAF Champions League', zCafCc: 'CAF Confederation Cup', zAfc: 'AFC Champions League', zAfc2: 'AFC Champions League 2', zGulf: 'Gulf Champions League', bmR16: 'R16', bmQF: 'QF', bmSF: 'SF', cupsT: 'Major tournaments', intl: 'Major tournaments', lastChamp: 'Last champion', editions: 'editions', nextEd: 'Next', predT: 'Who will win?', cMatches: 'Matches', cGroups: 'Groups', cBracket: 'Knockouts', cChamps: 'Roll of honour', predBtn: 'Predict',
     group: 'Group', champion: 'Champion', runnerUp: 'Runner-up', pens: 'Penalties', rGroups: 'Group stage', r32: 'Round of 32', r16: 'Round of 16', rQF: 'Quarter-finals', rSF: 'Semi-finals', r3rd: 'Third place', rFinal: 'Final', predict: 'Predict', predImg: 'My prediction', predReset: 'Current',
     dreamAuto: 'Auto fill', dreamClear: 'Clear', saveImg: 'Save to gallery', share: 'Share', nAll: 'All', nPre: 'Previews', nSum: 'Reports' }
+};
+
+// phase 7 strings (new home, side menu, intro)
+export const T5 = {
+  ar: { fsScores: 'النتائج', fsDone: 'انتهت', fsNext: 'القادمة', fsMore: 'التفاصيل', motd: 'مباراة اليوم', kickIn: 'تنطلق بعد', allComps: 'كل البطولات حول العالم', myComps: 'بطولاتنا',
+    pinned: 'البطولات المثبتة', pinHint: 'اضغط على الدبوس بجانب أي بطولة لتثبيتها في الأعلى.', menu: 'القائمة', darkMode: 'الوضع الليلي', visitSite: 'زيارة الموقع', shareApp: 'شارك التطبيق', rateApp: 'قيّم التطبيق',
+    shareMsg: 'تابع النتائج المباشرة والترتيب والتوقعات على تطبيق هدف 360: ', tagline: 'كرة القدم كما تحبها', penS: 'ض.ج', noTeams: 'لا توجد مباريات', hrs: 'س', mins: 'د', seeAll: 'عرض الكل', tableS: 'الترتيب' },
+  fr: { fsScores: 'Scores', fsDone: 'Terminés', fsNext: 'À venir', fsMore: 'Détails', motd: 'Match du jour', kickIn: 'Coup d’envoi dans', allComps: 'Toutes les compétitions', myComps: 'Nos compétitions',
+    pinned: 'Compétitions épinglées', pinHint: 'Touchez l’épingle à côté d’une compétition pour la mettre en haut.', menu: 'Menu', darkMode: 'Mode sombre', visitSite: 'Visiter le site', shareApp: 'Partager l’application', rateApp: 'Noter l’application',
+    shareMsg: 'Scores en direct, classements et pronostics sur l’application Hadaf 360 : ', tagline: 'Le football comme vous l’aimez', penS: 'pen', noTeams: 'Aucun match', hrs: 'h', mins: 'min', seeAll: 'Tout voir', tableS: 'Classement' },
+  en: { fsScores: 'Scores', fsDone: 'Finished', fsNext: 'Upcoming', fsMore: 'Details', motd: 'Match of the day', kickIn: 'Kick-off in', allComps: 'All competitions worldwide', myComps: 'Our competitions',
+    pinned: 'Pinned competitions', pinHint: 'Tap the pin next to any competition to keep it on top.', menu: 'Menu', darkMode: 'Dark mode', visitSite: 'Visit the website', shareApp: 'Share the app', rateApp: 'Rate the app',
+    shareMsg: 'Live scores, tables and predictions on the Hadaf 360 app: ', tagline: 'Football, the way you love it', penS: 'pen', noTeams: 'No matches', hrs: 'h', mins: 'min', seeAll: 'See all', tableS: 'Table' }
 };

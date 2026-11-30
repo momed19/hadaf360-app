@@ -9,8 +9,8 @@ import { teamName } from '../data/names';
 import { GOLD } from '../theme';
 
 const BX = [[70, 190, 310, 418], [930, 810, 690, 582]];
-const bmY = (r, i) => (r === 0 ? 70 + i * 108 : (bmY(r - 1, 2 * i) + bmY(r - 1, 2 * i + 1)) / 2);
-const RL = ['r16', 'rQF', 'rSF'];
+const bmY = (r, i) => (r === 0 ? 100 + i * 104 : (bmY(r - 1, 2 * i) + bmY(r - 1, 2 * i + 1)) / 2);
+const RL = ['bmR16', 'bmQF', 'bmSF'];
 
 export default function BracketMap({ teams, w, onPick, title, width }) {
   const { t, lang } = useApp();
@@ -36,7 +36,7 @@ export default function BracketMap({ teams, w, onPick, title, width }) {
           </Pressable>
         );
       }
-      if (r < 3) labels.push(<Lbl key={'l' + side + r} x={BX[side][r] * sx} y={872 * sy} w={W * 0.16} size={Math.max(8, W * 0.022)} color="rgba(255,255,255,0.55)">{t(RL[r])}</Lbl>);
+      if (r < 3) labels.push(<Lbl key={'l' + side + r} x={BX[side][r] * sx} y={22 * sy} w={W * 0.11} size={Math.max(8, W * 0.022)} color="rgba(255,255,255,0.85)">{t(RL[r])}</Lbl>);
     }
   }
   const ch = w[3] && w[3][0] ? byId(w[3][0]) : null, cs = W * 0.15;
@@ -45,18 +45,18 @@ export default function BracketMap({ teams, w, onPick, title, width }) {
       <Svg width={W} height={H} viewBox="0 0 1000 900" preserveAspectRatio="none" style={{ position: 'absolute', left: 0, top: 0 }}>
         <Circle cx="500" cy="430" r="330" fill="#0F5168" fillOpacity="0.45" />
         <Path d={d} stroke="rgba(255,255,255,0.4)" strokeWidth={1.6 / sx} fill="none" />
-        <Path d="M418 448H462M582 448H538" stroke={GOLD} strokeWidth={1.6 / sx} fill="none" />
+        <Path d="M418 464H462M582 464H538" stroke={GOLD} strokeWidth={1.6 / sx} fill="none" />
       </Svg>
       {nodes}
       {labels}
-      <Lbl x={500 * sx} y={240 * sy} w={W * 0.3} size={W * 0.11}>🏆</Lbl>
-      <Lbl x={500 * sx} y={365 * sy} w={W * 0.3} size={Math.max(10, W * 0.032)} color={GOLD}>{title || t('rFinal')}</Lbl>
-      <Lbl x={500 * sx} y={448 * sy} w={W * 0.1} size={Math.max(9, W * 0.026)} color="rgba(255,255,255,0.75)">VS</Lbl>
-      <View style={{ position: 'absolute', left: 500 * sx - cs / 2, top: 600 * sy - cs / 2, width: cs, height: cs, borderRadius: cs / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+      <Lbl x={500 * sx} y={250 * sy} w={W * 0.3} size={W * 0.11}>🏆</Lbl>
+      <Lbl x={500 * sx} y={380 * sy} w={W * 0.22} size={Math.max(10, W * 0.032)} color={GOLD}>{t('rFinal')}</Lbl>
+      <Lbl x={500 * sx} y={464 * sy} w={W * 0.1} size={Math.max(9, W * 0.026)} color="rgba(255,255,255,0.75)">VS</Lbl>
+      <View style={{ position: 'absolute', left: 500 * sx - cs / 2, top: 625 * sy - cs / 2, width: cs, height: cs, borderRadius: cs / 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
         backgroundColor: ch ? '#fff' : 'rgba(255,255,255,0.07)', borderWidth: 3, borderColor: GOLD, borderStyle: ch ? 'solid' : 'dashed' }}>
         {ch ? <Image source={{ uri: ch.l }} style={{ width: cs * 0.74, height: cs * 0.74 }} resizeMode="contain" /> : <Text style={{ color: 'rgba(255,255,255,0.6)', fontWeight: '800', fontSize: cs * 0.35 }}>?</Text>}
       </View>
-      <Lbl x={500 * sx} y={705 * sy} w={W * 0.34} size={Math.max(11, W * 0.034)} color={GOLD}>{ch ? teamName(ch.n, lang) : t('champion')}</Lbl>
+      <Lbl x={500 * sx} y={735 * sy} w={W * 0.34} size={Math.max(11, W * 0.034)} color={GOLD}>{ch ? teamName(ch.n, lang) : t('champion')}</Lbl>
     </View>
   );
 }

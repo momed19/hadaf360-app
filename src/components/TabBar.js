@@ -25,6 +25,7 @@ export default function TabBar({ state, descriptors, navigation }) {
         };
         return (
           <Pressable key={r.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} style={st.item}>
+            {focused ? <View style={[st.bar2, { backgroundColor: c.acc }]} /> : null}
             <View style={[st.pill, focused && { backgroundColor: c.dark ? 'rgba(255,45,99,.16)' : 'rgba(255,0,70,.10)' }]}>
               <Ionicons name={focused ? ICONS[r.name] : ICONS[r.name] + '-outline'} size={22} color={color} />
             </View>
@@ -39,5 +40,6 @@ export default function TabBar({ state, descriptors, navigation }) {
 const st = StyleSheet.create({
   bar: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 6 },
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 1, minHeight: 52 },
-  pill: { paddingHorizontal: 16, paddingVertical: 3, borderRadius: 999 }
+  pill: { paddingHorizontal: 16, paddingVertical: 3, borderRadius: 999 },
+  bar2: { position: 'absolute', top: -6, width: 28, height: 3, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 }
 });

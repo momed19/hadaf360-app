@@ -1,5 +1,6 @@
 // Hadaf 360 — data layer: ESPN + TheSportsDB normalised to one match model
 // match = { id, lg, t, st:'pre'|'in'|'post', det, min, ht, off, h:{id,n,l,s}, a:{...}, r, hid, aid }
+import { setAfNames } from './leagues';
 const ESPN_HOSTS = ['https://site.api.espn.com/apis/', 'https://site.web.api.espn.com/apis/'];
 let TSDB_KEY = '123';
 export const setTsdbKey = (k) => { if (k) TSDB_KEY = k; };
@@ -53,6 +54,7 @@ const uniq = (arr) => { const s = {}; return arr.filter((m) => m && !s[m.id] && 
 
 /** matches of one league on the visitor's local calendar day */
 export async function day(L, date) {
+  if (L.s === 'a') return afDay(L, date);
   const off = -new Date().getTimezoneOffset(), near = Math.abs(date - new Date()) < 2 * 864e5, ttl = near ? 1 : 30;
   let jobs;
   if (L.s === 'e') {
@@ -67,7 +69,7 @@ export async function day(L, date) {
   const key = dayKey(date);
   return uniq([].concat(...res.map((r) => (r.status === 'fulfilled' ? r.value : [])))).filter((m) => dayKey(m.t) === key).sort((x, y) => x.t - y.t);
 }
-export function dropDay(L, date) { [-1, 0, 1].forEach((k) => { const d = addDays(date, k); cache.delete('d-' + L.id + dayKey(d)); cache.delete('d-' + L.id + iso(d)); }); }
+export function dropDay(L, date) { if (L.s === 'a') drop('af-d-' + L.id); [-1, 0, 1].forEach((k) => { const d = addDays(date, k); cache.delete('d-' + L.id + dayKey(d)); cache.delete('d-' + L.id + iso(d)); }); }
 
 /* fixtures / results / tables / summary — used by the next screens */
 function months(ks) { const t = new Date(); return ks.map((n) => { const x = new Date(t.getFullYear(), t.getMonth() + n, 1); return x.getFullYear() + pad(x.getMonth() + 1); }); }
@@ -77,10 +79,12 @@ async function espnMonths(L, list) {
   return uniq([].concat(...res.map((r) => (r.status === 'fulfilled' ? r.value : []))));
 }
 export async function fixtures(L) {
+  if (L.s === 'a') return afFixtures(L);
   if (L.s === 't') return cached('fx-' + L.id, 15, async () => tsList(await getJSON(tsdb() + 'eventsnextleague.php?id=' + L.t), L.id).sort((x, y) => x.t - y.t));
   return (await espnMonths(L, months([0, 1, 2]))).filter((m) => m.st !== 'post').sort((x, y) => x.t - y.t).slice(0, 40);
 }
 export async function results(L) {
+  if (L.s === 'a') return afResults(L);
   if (L.s === 't') return cached('rs-' + L.id, 15, async () => tsList(await getJSON(tsdb() + 'eventspastleague.php?id=' + L.t), L.id).sort((x, y) => y.t - x.t));
   return (await espnMonths(L, months([0, -1, -2]))).filter((m) => m.st === 'post' && !m.off).sort((x, y) => y.t - x.t).slice(0, 40);
 }
@@ -89,6 +93,7 @@ export async function results(L) {
 function season() { const t = new Date(), y = t.getFullYear(); return t.getMonth() >= 6 ? y + '-' + (y + 1) : (y - 1) + '-' + y; }
 function zoneColor(txt) { txt = String(txt || ''); if (/relegat/i.test(txt)) return '#E11D48'; if (/champions|promot|knockout|round of 16/i.test(txt)) return '#16A34A'; if (/europa|conference|confed|play-?off|qualif/i.test(txt)) return '#2563EB'; return ''; }
 export async function table(L) {
+  if (L.s === 'a') return afTable(L);
   if (L.s === 't') {
     return cached('tb-' + L.id, 30, async () => {
       const j = await getJSON(tsdb() + 'lookuptable.php?l=' + L.t + '&s=' + season());
@@ -114,6 +119,7 @@ async function espnV2(path) { return getJSON('https://site.api.espn.com/apis/v2/
 /* ---------- one ESPN match: stats, events, venue, last five → { m, teams, ev, venue, form } ---------- */
 const KM = { 'corner-awarded': 'corner', foul: 'foul', offside: 'offs', 'shot-on-target': 'son', 'shot-off-target': 'soff', 'shot-blocked': 'sblk', substitution: 'sub', kickoff: 'ko', halftime: 'ht', 'start-2nd-half': 's2', 'end-regular-time': 'ft', 'full-time': 'ft', 'end-of-match': 'ft' };
 export async function summary(L, id, fresh) {
+  if (L.s === 'a') return afSummary(L, id, fresh);
   if (fresh) cache.delete('sm-' + id);
   return cached('sm-' + id, 1, async () => {
     const j = await espn('site/v2/sports/soccer/' + L.id + '/summary?event=' + encodeURIComponent(id));
@@ -150,6 +156,7 @@ export async function summary(L, id, fresh) {
 
 /* ---------- head to head: home team's league schedule, last 3 seasons ---------- */
 export async function h2h(L, hId, aId) {
+  if (L.s === 'a') return afH2h(L, hId, aId);
   const t0 = new Date(), cur = t0.getMonth() >= 6 ? t0.getFullYear() : t0.getFullYear() - 1;
   const res = await Promise.allSettled([cur, cur - 1, cur - 2].map((y) => cached('sch-' + L.id + hId + y, y === cur ? 30 : 600, async () =>
     evList(await espn('site/v2/sports/soccer/' + L.id + '/teams/' + encodeURIComponent(hId) + '/schedule?season=' + y), L.id).filter((m) => m.st === 'post'))));
@@ -167,6 +174,7 @@ export async function findMatch(L, id) {
 
 /* ---------- top scorers (ESPN core API leaders → goals) ---------- */
 export async function scorers(L) {
+  if (L.s === 'a') return afScorers(L);
   if (L.s !== 'e') return null;
   const now = new Date(), yr = now.getMonth() >= 6 ? now.getFullYear() : now.getFullYear() - 1;
   return cached('sco-' + L.id + yr, 360, async () => {
@@ -183,5 +191,165 @@ export async function scorers(L) {
     }));
     rows.sort((x, y) => y.g - x.g).forEach((x, i) => { x.r = i + 1; });
     return rows;
+  });
+}
+
+/* =====================================================================
+   API-Football (Botola, UAE, Qatar + every competition of the day),
+   read through our Apps Script gateway — the key never ships in the app
+   ===================================================================== */
+export const AFP = 'https://script.google.com/macros/s/AKfycbzRzmTdHWZFjahEpuOsibQFtY2MqInKId3BRRv3Yh-JXmce3MExj6GTQ7PAOstV9gos/exec';
+const AF_LIVE = /^(1H|HT|2H|ET|BT|P|LIVE|INT|SUSP)$/, AF_POST = /^(FT|AET|PEN)$/, AF_OFF = /^(PST|CANC|ABD|AWD|WO)$/;
+const STALE = 'لم تُحدَّث النتيجة بعد';
+async function afGet(q, key, ttl, map) {
+  return cached('af-' + key, ttl, async () => {
+    const j = await getJSON(AFP + '?q=' + encodeURIComponent(q));
+    if (!j || !j.response) throw new Error('af');
+    return map(j.response);
+  });
+}
+function afState(s, t0) {
+  const stale = (s === 'NS' || s === 'TBD') && Date.now() - t0 > 3 * 3600000; // kick-off long gone but never updated
+  return { st: AF_LIVE.test(s) ? 'in' : (AF_POST.test(s) || AF_OFF.test(s) || stale) ? 'post' : 'pre', off: AF_OFF.test(s) || stale, stale };
+}
+export function nAf(f, lg) {
+  const x = f.fixture || {}, stt = x.status || {}, s = stt.short || 'NS', T = f.teams || {}, G = f.goals || {};
+  const tm = (t, g) => { t = t || {}; return { id: String(t.id || ''), n: t.name || '', l: t.logo || '', s: g == null ? '' : String(g) }; };
+  const t0 = +new Date(x.date), z = afState(s, t0);
+  return { id: String(x.id), lg, t: t0, st: z.st, det: z.stale ? STALE : (stt.long || ''), min: stt.elapsed || 0, ht: s === 'HT', off: z.off,
+    r: String((f.league || {}).round || '').replace(/^Regular Season - /, ''), h: tm(T.home, G.home), a: tm(T.away, G.away) };
+}
+const afList = (lg) => (r) => r.map((f) => nAf(f, lg));
+const oldSrc = (L) => ({ ...L, s: 't' }); // if the gateway fails, fall back to TheSportsDB for that call
+async function tryAf(job, L, fallback) {
+  try { return await job(); } catch (e) { if (L.t && fallback) return fallback(oldSrc(L)); throw e; }
+}
+
+async function afDay(L, date) {
+  const off = -new Date().getTimezoneOffset(), span = off > 0 ? [-1, 0] : off < 0 ? [0, 1] : [0];
+  const near = Math.abs(date - new Date()) < 2 * 864e5;
+  return tryAf(async () => {
+    const res = await Promise.allSettled(span.map((k) => { const dd = iso(addDays(date, k)); return afGet('fixtures?league=' + L.af + '&season=cur&date=' + dd, 'd-' + L.id + dd, near ? 1 : 30, afList(L.id)); }));
+    if (res.every((r) => r.status === 'rejected')) throw new Error('af');
+    const key = dayKey(date);
+    return uniq([].concat(...res.map((r) => (r.status === 'fulfilled' ? r.value : [])))).filter((m) => dayKey(m.t) === key).sort((x, y) => x.t - y.t);
+  }, L, (o) => day(o, date));
+}
+async function afFixtures(L) {
+  return tryAf(async () => (await afGet('fixtures?league=' + L.af + '&next=30', 'fx-' + L.id, 10, afList(L.id))).sort((x, y) => x.t - y.t), L, fixtures);
+}
+async function afResults(L) {
+  return tryAf(async () => (await afGet('fixtures?league=' + L.af + '&last=30', 'rs-' + L.id, 10, afList(L.id))).filter((m) => !m.off).sort((x, y) => y.t - x.t), L, results);
+}
+async function afTable(L) {
+  return tryAf(async () => {
+    const v = await afGet('standings?league=' + L.af + '&season=cur', 'tb-' + L.id, 15, (r) => {
+      const groups = ((r[0] || {}).league || {}).standings || [];
+      return groups.map((g) => ({
+        name: groups.length > 1 && g[0] ? String(g[0].group || '') : '',
+        rows: g.map((x) => { const a = x.all || {}, gl = a.goals || {}, tm = x.team || {}; return { r: x.rank, id: String(tm.id), n: tm.name || '', l: tm.logo || '', p: a.played, w: a.win, d: a.draw, ls: a.lose, gf: gl.for, ga: gl.against, gd: x.goalsDiff, pts: x.points, zn: x.description || '', zc: zoneColor(x.description), form: x.form || '' }; })
+      })).filter((g) => g.rows.length);
+    });
+    if (!v.length) throw new Error('empty');
+    return v;
+  }, L, table);
+}
+async function afScorers(L) {
+  let rows = [];
+  try {
+    rows = await afGet('players/topscorers?league=' + L.af + '&season=cur', 'sco-' + L.id, 60, (r) => r.slice(0, 20).map((p, i) => {
+      const s = (p.statistics || [])[0] || {};
+      return { r: i + 1, g: (s.goals || {}).total || 0, p: (s.games || {}).appearences || '', n: (p.player || {}).name || '', ph: (p.player || {}).photo || '', tl: (s.team || {}).logo || '' };
+    }));
+  } catch (e) { rows = []; }
+  return rows.length ? rows : calcScorers(L);
+}
+/* some leagues (e.g. the Botola) have no official scorers list: count the goals of every finished match (20 matches per request) */
+async function calcScorers(L) {
+  const ids = await afGet('fixtures?league=' + L.af + '&season=cur', 'ssn-' + L.id, 360, (r) => r.filter((f) => AF_POST.test(((f.fixture || {}).status || {}).short || '')).map((f) => f.fixture.id));
+  if (!ids.length) return [];
+  const parts = []; for (let i = 0; i < ids.length; i += 20) parts.push(ids.slice(i, i + 20));
+  const got = await Promise.allSettled(parts.map((p) => afGet('fixtures?ids=' + p.join('-'), 'gls-' + p[0] + '-' + p[p.length - 1], 720, (r) => {
+    const out = [];
+    r.forEach((f) => (f.events || []).forEach((e) => { if (e.type === 'Goal' && !/own|missed/i.test(e.detail || '')) out.push([(e.player || {}).id || '', (e.player || {}).name || '', (e.team || {}).logo || '', /penalty/i.test(e.detail || '') ? 1 : 0]); }));
+    return out;
+  })));
+  const tally = {};
+  got.forEach((x) => (x.status === 'fulfilled' ? x.value : []).forEach((g) => { const k = g[0] || g[1]; if (!k || !g[1]) return; const o = tally[k] = tally[k] || { n: g[1], tl: g[2], g: 0, pen: 0 }; o.g++; o.pen += g[3]; }));
+  const rows = Object.keys(tally).map((k) => ({ ...tally[k], p: '', ph: '' })).sort((a, b) => b.g - a.g || a.n.localeCompare(b.n)).slice(0, 20);
+  rows.forEach((x, j) => { x.r = j + 1; });
+  return rows;
+}
+function afKind(e) {
+  const t = String(e.type || '').toLowerCase(), d = String(e.detail || '').toLowerCase();
+  if (t === 'goal') return /own/.test(d) ? 'og' : /missed/.test(d) ? '' : /penalty/.test(d) ? 'pen' : 'goal';
+  if (t === 'card') return /red|second/.test(d) ? 'rc' : 'yc';
+  return t === 'subst' ? 'sub' : '';
+}
+/* one match → same shape as the ESPN summary: { m, teams, ev, venue, form, lu } */
+async function afSummary(L, id, fresh) {
+  if (fresh) cache.delete('af-sm-' + id);
+  const v = await afGet('fixtures?id=' + id, 'sm-' + id, 1, (r) => {
+    const f = r[0]; if (!f) throw new Error('no match');
+    const out = { m: nAf(f, L.id), teams: {}, ev: [], form: {}, venue: '', lu: {} };
+    const vn = (f.fixture || {}).venue || {}; out.venue = (vn.name || '') + (vn.city ? ' · ' + vn.city : '');
+    (f.statistics || []).forEach((s) => {
+      const o = {}; (s.statistics || []).forEach((x) => { o[x.type] = parseFloat(String(x.value == null ? 0 : x.value).replace('%', '')); });
+      out.teams[String((s.team || {}).id)] = { poss: o['Ball Possession'], shots: o['Total Shots'] || ((o['Shots on Goal'] || 0) + (o['Shots off Goal'] || 0) + (o['Blocked Shots'] || 0)), sot: o['Shots on Goal'], corners: o['Corner Kicks'], fouls: o.Fouls, yc: o['Yellow Cards'], rc: o['Red Cards'], off: o.Offsides, saves: o['Goalkeeper Saves'] };
+    });
+    (f.lineups || []).forEach((lu) => {
+      const xi = (lu.startXI || []).map((p) => { p = p.player || {}; const g = String(p.grid || '0:0').split(':'); return { n: p.name || '', no: p.number || '', pos: p.pos || '', gr: +g[0] * 10 + +g[1] }; });
+      xi.sort((x, y) => x.gr - y.gr); xi.forEach((p, i) => { p.place = i + 1; });
+      out.lu[String((lu.team || {}).id)] = { f: String(lu.formation || ''), xi, subs: (lu.substitutes || []).map((p) => { p = p.player || {}; return { n: p.name || '', no: p.number || '', pos: p.pos || '' }; }) };
+    });
+    const swapped = {};
+    (f.events || []).forEach((e) => {
+      const k = afKind(e); if (!k) return;
+      const el = (e.time || {}).elapsed || 0, ex = (e.time || {}).extra;
+      let who = (e.player || {}).name || '', as = (e.assist || {}).name || '';
+      if (k === 'sub') { const tmp = who; who = as; as = tmp; swapped[who] = 'in'; swapped[as] = 'out'; } // API-Football lists the player going off first
+      out.ev.push({ k, min: el + (ex ? '+' + ex : '') + "'", per: el <= 45 ? 1 : 2, tm: String((e.team || {}).id), who, as: /^(goal|pen|sub)$/.test(k) ? as : '' });
+    });
+    Object.keys(out.lu).forEach((tid) => { const d = out.lu[tid]; d.xi.forEach((p) => { p.out = swapped[p.n] === 'out'; }); d.subs.forEach((p) => { p.inn = swapped[p.n] === 'in'; }); d.subs.sort((x, y) => (y.inn ? 1 : 0) - (x.inn ? 1 : 0)); });
+    return out;
+  });
+  // last five games of both teams (form tab)
+  const form = {};
+  await Promise.allSettled([v.m.h.id, v.m.a.id].map(async (tid) => {
+    const l = await afGet('fixtures?team=' + tid + '&last=5', 'fm-' + tid, 60, afList(L.id));
+    form[tid] = l.map((m) => { const home = m.h.id === tid, my = home ? m.h.s : m.a.s, th = home ? m.a.s : m.h.s; return { t: m.t, home, op: home ? m.a.n : m.h.n, ol: home ? m.a.l : m.h.l, my, their: th, r: +my > +th ? 'W' : +my < +th ? 'L' : 'D' }; });
+  }));
+  return { ...v, form };
+}
+async function afH2h(L, hId, aId) {
+  const v = await afGet('fixtures/headtohead?h2h=' + hId + '-' + aId + '&last=10', 'h2-' + hId + '-' + aId, 360, afList(L.id));
+  return v.filter((m) => m.st === 'post' && !m.off).sort((x, y) => y.t - x.t);
+}
+
+/* ---------- every competition of a day (home, FlashScore style) ---------- */
+const afLogo = (tid) => (tid ? 'https://media.api-sports.io/football/teams/' + tid + '.png' : '');
+function compact(j) {
+  setAfNames(j.L || {});
+  return (j.F || []).map((r) => {
+    const s = r[2], t0 = r[1] * 1000, z = afState(s, t0);
+    return { id: String(r[0]), lg: 'af-' + r[4], afl: r[4], t: t0, st: z.st, det: z.stale ? STALE : s, min: r[3] || 0, ht: s === 'HT', off: z.off,
+      h: { id: String(r[5] || ''), n: r[6] || '', l: afLogo(r[5]), s: r[9] == null ? '' : String(r[9]) }, a: { id: String(r[7] || ''), n: r[8] || '', l: afLogo(r[7]), s: r[10] == null ? '' : String(r[10]) } };
+  });
+}
+/** every match of the day in every competition → [match] (lg = 'af-<league id>') */
+export async function allDay(date, fresh) {
+  const dd = iso(date), near = Math.abs(date - new Date()) < 2 * 864e5, key = 'af-all-' + dd;
+  if (fresh) drop(key);
+  return cached(key, near ? 1 : 30, async () => {
+    // newer gateway: compact "day" answer; older one: plain API answer compacted here
+    try {
+      const j = await getJSON(AFP + '?q=' + encodeURIComponent('day?date=' + dd));
+      if (j && j.F) return compact(j);
+    } catch (e) { /* older gateway */ }
+    const j = await getJSON(AFP + '?q=' + encodeURIComponent('fixtures?date=' + dd + '&timezone=Africa/Casablanca'));
+    if (!j || !j.response) throw new Error('af');
+    const Lm = {}, F = [];
+    j.response.forEach((f) => { const l = f.league || {}, x = f.fixture || {}, st = x.status || {}, T = f.teams || {}, G = f.goals || {}; if (!Lm[l.id]) Lm[l.id] = [l.name || '', l.country || '', l.flag || '']; F.push([x.id, x.timestamp, st.short || 'NS', st.elapsed || 0, l.id, (T.home || {}).id, (T.home || {}).name || '', (T.away || {}).id, (T.away || {}).name || '', G.home, G.away]); });
+    return compact({ L: Lm, F });
   });
 }

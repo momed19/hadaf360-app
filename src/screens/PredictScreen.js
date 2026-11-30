@@ -20,9 +20,16 @@ const ZONES = {
   'ger.1': [['zChamp', 1, 1, GOLD], ['zUcl', 2, 4, GREEN], ['zPlayoff', -3, -3, ORANGE], ['zRel', -2, -1, RED]],
   'fra.1': [['zChamp', 1, 1, GOLD], ['zUcl', 2, 3, GREEN], ['zPlayoff', -3, -3, ORANGE], ['zRel', -2, -1, RED]],
   'ksa.1': [['zChamp', 1, 1, GOLD], ['zRel', -3, -1, RED]],
-  'uefa.champions': [['zTop8', 1, 8, GREEN], ['zPo', 9, 24, BLUE], ['zOut', 25, 36, RED]]
+  'uefa.champions': [['zTop8', 1, 8, GREEN], ['zPo', 9, 24, BLUE], ['zOut', 25, 36, RED]],
+  // zones taken from the official standings notes
+  'mar.1': [['zChamp', 1, 1, GOLD], ['zCafCl', 2, 2, GREEN], ['zCafCc', 3, 3, BLUE], ['zPlayoff', -4, -3, ORANGE], ['zRel', -2, -1, RED]],
+  'uae.1': [['zChamp', 1, 1, GOLD], ['zAfc', 2, 3, GREEN], ['zAfc2', 4, 4, BLUE], ['zRel', -2, -1, RED]],
+  'qat.1': [['zChamp', 1, 1, GOLD], ['zAfc2', 2, 2, BLUE], ['zGulf', 3, 3, '#8B5CF6'], ['zPlayoff', -2, -2, ORANGE], ['zRel', -1, -1, RED]]
 };
 export const canPredict = (id) => !!ZONES[id];
+// the 16-team champion bracket: leagues of 16+ teams and group-stage competitions
+const DREAM = { 'mar.1': 1, 'ksa.1': 1, 'caf.champions': 1, 'caf.confed': 1, 'afc.champions': 1, 'uefa.champions': 1, 'eng.1': 1, 'esp.1': 1, 'ita.1': 1, 'ger.1': 1, 'fra.1': 1 };
+export const canDream = (id) => !!DREAM[id] || !!CUPS[id];
 function zoneOf(id, pos, n) {
   let r = null;
   (ZONES[id] || []).forEach((z) => { const from = z[1] < 0 ? n + z[1] + 1 : z[1], to = z[2] < 0 ? n + z[2] + 1 : z[2]; if (pos >= from && pos <= to) r = { key: z[0], c: z[3], from }; });
@@ -126,7 +133,10 @@ export function Dream({ route, navigation }) {
           list.filter((m) => m.slug === 'round-of-16').forEach((m) => a.push(m.h.id, m.a.id));
           p.sort((x, y) => String(teamName(x.n, 'ar')).localeCompare(String(teamName(y.n, 'ar')), 'ar'));
         } else {
-          const g = await table(L), rows = g && g[0] ? g[0].rows : [];
+          const g = (await table(L)) || [];
+          // every group counts; group winners are spread first (1st of each group, then 2nd…)
+          let rows = [];
+          if (g.length > 1) { for (let k = 0; k < 40; k++) g.forEach((gr) => { if (gr.rows[k]) rows.push(gr.rows[k]); }); } else if (g[0]) rows = g[0].rows;
           p = rows.map((r) => ({ id: String(r.id || r.n), n: r.n, l: r.l }));
           if (p.length >= 16) a = SEED16.map((k) => p[k].id);
         }

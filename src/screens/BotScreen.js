@@ -52,7 +52,7 @@ export function Predict({ route, navigation }) {
   useLayoutEffect(() => { navigation.setOptions({ title: t('botTitle') }); }, [navigation, lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const load = async (fresh) => {
     let m = null, s = null;
-    if (L.s === 'e') { const v = await summary(L, id, fresh).catch(() => null); if (v && v.m) { m = v.m; const hh = v.teams[m.h.id], aa = v.teams[m.a.id]; if (hh && aa && m.st !== 'pre' && !isNaN(hh.shots)) s = { h: hh, a: aa }; } }
+    if (L.s !== 't') { const v = await summary(L, id, fresh).catch(() => null); if (v && v.m) { m = v.m; const hh = v.teams[m.h.id], aa = v.teams[m.a.id]; if (hh && aa && m.st !== 'pre' && !isNaN(hh.shots)) s = { h: hh, a: aa }; } }
     else m = await findMatch(L, id);
     if (!m) { setRes({ err: true }); return; }
     const g = await table(L).catch(() => []);

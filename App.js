@@ -1,6 +1,11 @@
 // Hadaf 360 — app entry: header, bottom tabs, stack for detail screens
-import React, { useEffect } from 'react';
-import { I18nManager, View, ActivityIndicator } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { I18nManager, View, Pressable } from 'react-native';
+import * as SplashScreen from 'expo-splash-screen';
+import { Ionicons } from '@expo/vector-icons';
+import Intro from './src/components/Intro';
+import SideMenu from './src/components/SideMenu';
+import { LogoMark } from './src/components/Poster';
 import Text, { cairo } from './src/components/Text';
 import { useFonts, Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold } from '@expo-google-fonts/cairo';
 import { StatusBar } from 'expo-status-bar';
@@ -26,6 +31,8 @@ import { PrayerBar, Salawat } from './src/components/Prayer';
 
 // we lay out right-to-left ourselves (per chosen language), so keep the native layout LTR
 try { I18nManager.allowRTL(false); I18nManager.forceRTL(false); } catch (e) { /* ignore */ }
+// keep the native splash (same ring) until the fonts are ready, then the animated intro takes over
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -34,22 +41,33 @@ const navRef = createNavigationContainerRef();
 function Logo() {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <View style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: ACC, borderRightColor: 'transparent', transform: [{ rotate: '-45deg' }] }} />
-      </View>
-      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 19 }}>Hadaf <Text style={{ color: ACC }}>360</Text></Text>
+      <LogoMark size={30} />
+      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 20 }}>Hadaf <Text style={{ color: ACC }}>360</Text></Text>
     </View>
   );
 }
 
-function TopHeader() {
-  const { c } = useApp();
+function HeadBtn({ icon, onPress, label }) {
+  return (
+    <Pressable onPress={onPress} hitSlop={8} accessibilityLabel={label} style={({ pressed }) => ({ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? 'rgba(255,255,255,.2)' : 'rgba(255,255,255,.09)' })}>
+      <Ionicons name={icon} size={21} color="#fff" />
+    </Pressable>
+  );
+}
+
+function TopHeader({ navigation }) {
+  const { c, t, rtl } = useApp();
   const insets = useSafeAreaInsets();
+  const [menu, setMenu] = useState(false);
+  const btns = [<HeadBtn key="m" icon="menu" label={t('menu')} onPress={() => setMenu(true)} />, <Logo key="l" />, <HeadBtn key="c" icon="trophy-outline" label={t('cupsT')} onPress={() => navigation.navigate('Cups')} />];
   return (
     <View style={{ backgroundColor: c.head, paddingTop: insets.top }}>
-      <View style={{ height: 52, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 3, borderBottomColor: ACC }}><Logo /></View>
+      <View style={{ height: 56, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 12, borderBottomWidth: 3, borderBottomColor: ACC }}>
+        {rtl ? btns.reverse() : btns}
+      </View>
       <Salawat />
       <PrayerBar />
+      <SideMenu open={menu} onClose={() => setMenu(false)} navigation={navigation} />
     </View>
   );
 }
@@ -57,7 +75,7 @@ function TopHeader() {
 function Tabs() {
   const { t } = useApp();
   return (
-    <Tab.Navigator initialRouteName="Today" tabBar={(p) => <View><AdBanner /><TabBar {...p} /></View>} screenOptions={{ header: () => <TopHeader /> }}>
+    <Tab.Navigator initialRouteName="Today" tabBar={(p) => <View><AdBanner /><TabBar {...p} /></View>} screenOptions={{ header: ({ navigation }) => <TopHeader navigation={navigation} /> }}>
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: t('today') }} />
       <Tab.Screen name="Leagues" component={LeaguesScreen} options={{ title: t('leagues') }} />
       <Tab.Screen name="Bot" component={BotList} options={{ title: t('bot') }} />
@@ -68,7 +86,8 @@ function Tabs() {
 }
 
 function Root() {
-  const { c } = useApp();
+  const { c, t } = useApp();
+  const [intro, setIntro] = useState(true);
   const base = c.dark ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, primary: c.acc, background: c.bg, card: c.card, text: c.ink, border: c.line } };
   return (
@@ -85,6 +104,7 @@ function Root() {
         <Stack.Screen name="Dream" component={Dream} options={{ title: '' }} />
       </Stack.Navigator>
       <GoalAlerts navigation={navRef} />
+      {intro ? <Intro tagline={t('tagline')} onDone={() => setIntro(false)} /> : null}
     </NavigationContainer>
   );
 }
@@ -92,9 +112,8 @@ function Root() {
 export default function App() {
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
   useEffect(() => { initAds(); }, []);
-  if (!fontsLoaded) {
-    return <View style={{ flex: 1, backgroundColor: '#001E28', alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={ACC} /></View>;
-  }
+  useEffect(() => { if (fontsLoaded) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded]);
+  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#001E28' }} />;
   return (
     <SafeAreaProvider>
       <AppProvider><Root /></AppProvider>

@@ -28,11 +28,11 @@ export default function MatchScreen({ route, navigation }) {
 
   const load = async (fresh) => {
     try {
-      if (L.s === 'e') {
+      if (L.s !== 't') {
         const v = await summary(L, id, fresh);
         if (!v.m) throw new Error('no match');
         const hh = v.teams[v.m.h.id], aa = v.teams[v.m.a.id];
-        setInfo({ m: v.m, ev: v.ev, form: v.form, venue: v.venue, st: hh && aa && v.m.st !== 'pre' && !isNaN(hh.shots) ? { h: hh, a: aa } : null });
+        setInfo({ m: v.m, ev: v.ev, form: v.form, venue: v.venue, lu: v.lu, st: hh && aa && v.m.st !== 'pre' && !isNaN(hh.shots) ? { h: hh, a: aa } : null });
       } else {
         const m = await findMatch(L, id); if (!m) throw new Error('no match');
         setInfo({ m, ev: [], form: {}, venue: '', st: null });
@@ -52,7 +52,7 @@ export default function MatchScreen({ route, navigation }) {
   useEffect(() => {
     if (!info) return;
     setExtra(null);
-    if (tab === 'h2h') { if (L.s === 'e' && info.m.h.id) h2h(L, info.m.h.id, info.m.a.id).then(setExtra).catch(() => setExtra([])); else setExtra([]); }
+    if (tab === 'h2h') { if (L.s !== 't' && info.m.h.id) h2h(L, info.m.h.id, info.m.a.id).then(setExtra).catch(() => setExtra([])); else setExtra([]); }
     if (tab === 'table') table(L).then(setExtra).catch(() => setExtra([]));
   }, [tab, info && info.m.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -83,7 +83,7 @@ export default function MatchScreen({ route, navigation }) {
     const evs = (info.ev || []).filter((e) => /^(goal|pen|og|yc|rc|sub)$/.test(e.k));
     body = (
       <>
-        {L.s === 'e' ? <Pitch m={m} ev={info.ev} /> : null}
+        {L.s !== 't' ? <Pitch m={m} ev={info.ev} /> : null}
         <View style={[st.card, { backgroundColor: c.card, borderColor: c.line }]}>
           <Text style={[st.h, { color: c.ink }, al]}>{t('events')}</Text>
           {!evs.length ? <Text style={[{ color: c.muted, padding: 12 }, al]}>{m.st === 'pre' ? t('notStarted') : t('noEvents')}</Text> : evs.map((e, i) => {
@@ -190,7 +190,7 @@ export default function MatchScreen({ route, navigation }) {
         </View>
       );
     };
-    body = L.s === 'e' ? <>{block(m.h)}{block(m.a)}</> : <Text style={[{ color: c.muted, padding: 16 }, al]}>{t('unavailable')}</Text>;
+    body = L.s !== 't' ? <>{block(m.h)}{block(m.a)}</> : <Text style={[{ color: c.muted, padding: 16 }, al]}>{t('unavailable')}</Text>;
   } else if (tab === 'h2h') {
     if (extra === null) body = <ActivityIndicator color={c.acc} style={{ margin: 30 }} />;
     else if (!extra.length) body = <Text style={[{ color: c.muted, padding: 16 }, al]}>{t('noH2h')}</Text>;

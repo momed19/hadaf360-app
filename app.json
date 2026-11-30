@@ -3,7 +3,7 @@
     "name": "Hadaf 360",
     "slug": "hadaf360",
     "scheme": "hadaf360",
-    "version": "1.0.0",
+    "version": "1.3.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.hadaf360.app",
-      "versionCode": 1,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#001E28"
