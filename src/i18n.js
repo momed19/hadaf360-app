@@ -42,14 +42,14 @@ export function AppProvider({ children }) {
   const [pins, setPins] = useState(['mar.1', 'uefa.champions', 'eng.1', 'esp.1']);
   const [cols, setCols] = useState({});
   useEffect(() => {
-    AsyncStorage.multiGet(['lang', 'mode', 'favs', 'alerts', 'pins', 'cols']).then((kv) => {
+    AsyncStorage.multiGet(['lang', 'mode', 'favs', 'alerts', 'pins', 'cols2']).then((kv) => {
       const m = Object.fromEntries(kv);
       if (m.lang && T[m.lang]) setLangS(m.lang);
       if (m.mode) setModeS(m.mode);
       if (m.alerts === '0') setAlertsS(false);
       try { if (m.favs) setFavs(JSON.parse(m.favs)); } catch (e) { /* ignore */ }
       try { if (m.pins) setPins(JSON.parse(m.pins)); } catch (e) { /* ignore */ }
-      try { if (m.cols) setCols(JSON.parse(m.cols)); } catch (e) { /* ignore */ }
+      try { if (m.cols2) setCols(JSON.parse(m.cols2)); } catch (e) { /* ignore */ }
     }).catch(() => {});
   }, []);
   const value = useMemo(() => {
@@ -57,7 +57,7 @@ export function AppProvider({ children }) {
     return {
       lang, rtl: lang === 'ar', c: isDark ? dark : light, mode, favs, alerts, pins, cols,
       togglePin: (id) => { const next = pins.indexOf(id) >= 0 ? pins.filter((x) => x !== id) : pins.concat(id); setPins(next); AsyncStorage.setItem('pins', JSON.stringify(next)).catch(() => {}); },
-      toggleCol: (id) => { const next = { ...cols }; if (next[id]) delete next[id]; else next[id] = 1; setCols(next); AsyncStorage.setItem('cols', JSON.stringify(next)).catch(() => {}); },
+      toggleCol: (id) => { const next = { ...cols }; if (next[id]) delete next[id]; else next[id] = 1; setCols(next); AsyncStorage.setItem('cols2', JSON.stringify(next)).catch(() => {}); },
       setAlerts: (v) => { setAlertsS(v); AsyncStorage.setItem('alerts', v ? '1' : '0').catch(() => {}); },
       t: (k) => (T[lang] && T[lang][k]) || (T2[lang] && T2[lang][k]) || (T3[lang] && T3[lang][k]) || (T4[lang] && T4[lang][k]) || (T5[lang] && T5[lang][k]) || T.ar[k] || T2.ar[k] || T3.ar[k] || T4.ar[k] || T5.ar[k] || k,
       loc: lang === 'ar' ? 'ar-u-nu-latn' : lang,
@@ -143,7 +143,7 @@ export const T4 = {
 export const T5 = {
   ar: { fsScores: 'النتائج', fsDone: 'انتهت', fsNext: 'القادمة', fsMore: 'التفاصيل', motd: 'مباراة اليوم', kickIn: 'تنطلق بعد', allComps: 'كل البطولات حول العالم', myComps: 'بطولاتنا',
     pinned: 'البطولات المثبتة', pinHint: 'اضغط على الدبوس بجانب أي بطولة لتثبيتها في الأعلى.', menu: 'القائمة', darkMode: 'الوضع الليلي', visitSite: 'زيارة الموقع', shareApp: 'شارك التطبيق', rateApp: 'قيّم التطبيق',
-    shareMsg: 'تابع النتائج المباشرة والترتيب والتوقعات على تطبيق هدف 360: ', tagline: 'كرة القدم كما تحبها', penS: 'ض.ج', noTeams: 'لا توجد مباريات', hrs: 'س', mins: 'د', seeAll: 'عرض الكل', tableS: 'الترتيب' },
+    shareMsg: 'تابع النتائج المباشرة والترتيب والتوقعات على تطبيق هدف 360: ', tagline: 'كرة القدم كما تحبها', penS: 'ض.ج', noTeams: 'لا توجد مباريات', hrs: 'ساعة', mins: 'دقيقة', seeAll: 'عرض الكل', tableS: 'الترتيب' },
   fr: { fsScores: 'Scores', fsDone: 'Terminés', fsNext: 'À venir', fsMore: 'Détails', motd: 'Match du jour', kickIn: 'Coup d’envoi dans', allComps: 'Toutes les compétitions', myComps: 'Nos compétitions',
     pinned: 'Compétitions épinglées', pinHint: 'Touchez l’épingle à côté d’une compétition pour la mettre en haut.', menu: 'Menu', darkMode: 'Mode sombre', visitSite: 'Visiter le site', shareApp: 'Partager l’application', rateApp: 'Noter l’application',
     shareMsg: 'Scores en direct, classements et pronostics sur l’application Hadaf 360 : ', tagline: 'Le football comme vous l’aimez', penS: 'pen', noTeams: 'Aucun match', hrs: 'h', mins: 'min', seeAll: 'Tout voir', tableS: 'Classement' },

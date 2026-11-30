@@ -113,7 +113,7 @@ export default function TodayScreen({ navigation }) {
             <Pressable key={k} onPress={() => setFilter(k)} style={[st.fBtn, { flexDirection: row(rtl), backgroundColor: on ? c.acc : c.card, borderColor: on ? c.acc : c.line }]}>
               {k === 'live' ? <View style={[st.dot, { backgroundColor: on ? '#fff' : c.live }]} /> : null}
               {k === 'fav' ? <Ionicons name="star" size={12} color={on ? '#fff' : GOLD} /> : null}
-              <Text style={{ color: on ? '#fff' : c.ink, fontWeight: '700', fontSize: 13 }}>{label}</Text>
+              <Text numberOfLines={1} style={{ color: on ? '#fff' : c.ink, fontWeight: '700', fontSize: 12.5 }}>{label}</Text>
             </Pressable>
           );
         })}
@@ -226,7 +226,7 @@ function Motd({ m, onPress }) {
     mid = (
       <View style={{ alignItems: 'center' }}>
         <Text style={st.mTime}>{hm(m.t)}</Text>
-        <Text style={st.mSub}>{left > 0 && h < 48 ? t('kickIn') + ' ' + (h ? h + t('hrs') + ' ' : '') + mi + t('mins') : shortDate(m.t, lang)}</Text>
+        <Text style={st.mSub}>{left > 0 && h < 48 ? t('kickIn') + ' ' + (h ? h + ' ' + t('hrs') + ' ' : '') + mi + ' ' + t('mins') : shortDate(m.t, lang)}</Text>
       </View>
     );
   } else {
@@ -302,8 +302,8 @@ function DayStrip({ offset, onChange }) {
 }
 
 const st = StyleSheet.create({
-  filters: { flexWrap: 'wrap', gap: 7, paddingBottom: 12 },
-  fBtn: { alignItems: 'center', gap: 5, borderWidth: 1, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 5 },
+  filters: { gap: 5, paddingBottom: 12 },
+  fBtn: { flexGrow: 1, flexShrink: 1, justifyContent: 'center', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: 999, paddingHorizontal: 6, paddingVertical: 6 },
   dot: { width: 7, height: 7, borderRadius: 4 },
   card: { borderRadius: 14, borderWidth: 1, overflow: 'hidden', marginBottom: 10 },
   lh: { alignItems: 'center', paddingHorizontal: 6, paddingVertical: 7, borderBottomWidth: StyleSheet.hairlineWidth, gap: 2 },

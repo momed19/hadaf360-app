@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.hadaf360.app",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#001E28"
