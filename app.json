@@ -18,7 +18,7 @@
     },
     "android": {
       "package": "com.hadaf360.app",
-      "versionCode": 8,
+      "versionCode": 9,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#001E28"
@@ -44,7 +44,8 @@
         {
           "photosPermission": "Hadaf 360 saves your prediction images to your photos.",
           "savePhotosPermission": "Hadaf 360 saves your prediction images to your photos.",
-          "isAccessMediaLocationEnabled": false
+          "isAccessMediaLocationEnabled": false,
+          "granularPermissions": ["photo"]
         }
       ],
       [

@@ -56,20 +56,25 @@ export function PosterModal({ visible, onClose, render }) {
   const save = async () => {
     setBusy(true); setMsg('');
     try {
-      const perm = await MediaLibrary.requestPermissionsAsync(true);
-      if (!perm.granted) throw new Error('perm');
-      await MediaLibrary.saveToLibraryAsync(await snap());
+      // Android 13+: ask only for photos (asking for audio/video too fails when they are not declared)
+      let perm;
+      try { perm = await MediaLibrary.requestPermissionsAsync(true, ['photo']); } catch (e1) { perm = await MediaLibrary.requestPermissionsAsync(true); }
+      if (!perm || (!perm.granted && perm.accessPrivileges !== 'limited')) throw new Error('perm');
+      const uri = await snap();
+      const file = /^file:/.test(uri) ? uri : 'file://' + uri;
+      try { await MediaLibrary.saveToLibraryAsync(file); } catch (e2) { await MediaLibrary.createAssetAsync(file); }
       setMsg('✅ ' + t('saved'));
-    } catch (e) { setMsg(t('imgFail')); }
+    } catch (e) { setMsg(t('imgFail') + (e && e.message ? ' (' + String(e.message).slice(0, 80) + ')' : '')); }
     setBusy(false);
   };
   const share = async () => {
     setBusy(true); setMsg('');
     try {
-      const uri = await snap();
+      let uri = await snap();
+      if (!/^file:/.test(uri)) uri = 'file://' + uri;
       if (!(await Sharing.isAvailableAsync())) throw new Error('nosharing');
       await Sharing.shareAsync(uri, { mimeType: 'image/png', dialogTitle: t('share'), UTI: 'public.png' });
-    } catch (e) { setMsg(t('imgFail')); }
+    } catch (e) { setMsg(t('imgFail') + (e && e.message ? ' (' + String(e.message).slice(0, 80) + ')' : '')); }
     setBusy(false);
   };
   return (

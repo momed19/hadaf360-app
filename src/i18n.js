@@ -143,7 +143,7 @@ export const T4 = {
 export const T5 = {
   ar: { fsScores: 'النتائج', fsDone: 'انتهت', fsNext: 'القادمة', fsMore: 'التفاصيل', motd: 'مباراة اليوم', kickIn: 'تنطلق بعد', allComps: 'كل البطولات حول العالم', myComps: 'بطولاتنا',
     pinned: 'البطولات المثبتة', pinHint: 'اضغط على الدبوس بجانب أي بطولة لتثبيتها في الأعلى.', menu: 'القائمة', darkMode: 'الوضع الليلي', visitSite: 'زيارة الموقع', shareApp: 'شارك التطبيق', rateApp: 'قيّم التطبيق',
-    shareMsg: 'تابع النتائج المباشرة والترتيب والتوقعات على تطبيق هدف 360: ', tagline: 'كرة القدم كما تحبها', penS: 'ض.ج', noTeams: 'لا توجد مباريات', hrs: 'ساعة', mins: 'دقيقة', seeAll: 'عرض الكل', tableS: 'الترتيب' },
+    shareMsg: 'تابع النتائج المباشرة والترتيب والتوقعات على تطبيق هدف 360: ', tagline: 'كرة القدم كما تحبها', penS: 'ض.ج', noTeams: 'لا توجد مباريات', hrs: 'س', mins: 'د', seeAll: 'عرض الكل', tableS: 'الترتيب' },
   fr: { fsScores: 'Scores', fsDone: 'Terminés', fsNext: 'À venir', fsMore: 'Détails', motd: 'Match du jour', kickIn: 'Coup d’envoi dans', allComps: 'Toutes les compétitions', myComps: 'Nos compétitions',
     pinned: 'Compétitions épinglées', pinHint: 'Touchez l’épingle à côté d’une compétition pour la mettre en haut.', menu: 'Menu', darkMode: 'Mode sombre', visitSite: 'Visiter le site', shareApp: 'Partager l’application', rateApp: 'Noter l’application',
     shareMsg: 'Scores en direct, classements et pronostics sur l’application Hadaf 360 : ', tagline: 'Le football comme vous l’aimez', penS: 'pen', noTeams: 'Aucun match', hrs: 'h', mins: 'min', seeAll: 'Tout voir', tableS: 'Classement' },
