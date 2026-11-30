@@ -116,7 +116,7 @@ export default function App() {
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
 
   const [diag, setDiag] = useState(0); // 0 loading, 1 show crash report, 2 go
-  useEffect(() => { initDiag().then(() => { setDiag(D.crashed ? 1 : 2); if (D.level < 1) { crumb('ads init'); initAds(); } }); }, []);
+  useEffect(() => { initDiag().then(() => { setDiag(D.crashed ? 1 : 2); initAds(); }); }, []);
   useEffect(() => { if (fontsLoaded && diag) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded, diag]);
   if (!fontsLoaded || !diag) return <View style={{ flex: 1, backgroundColor: '#001E28' }} />;
   if (diag === 1) {
