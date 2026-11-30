@@ -15,7 +15,7 @@ import { D, crumb } from '../diag';
 // these API-Football ids are competitions we already show with full details
 const MINE = { 1: 1, 2: 1, 4: 1, 6: 1, 7: 1, 12: 1, 17: 1, 18: 1, 20: 1, 39: 1, 61: 1, 78: 1, 135: 1, 140: 1, 200: 1, 301: 1, 305: 1, 307: 1 };
 const FIRST = ['Morocco', 'World', 'Saudi-Arabia', 'Egypt', 'Algeria', 'Tunisia', 'United-Arab-Emirates', 'Qatar', 'England', 'Spain', 'Italy', 'Germany', 'France'];
-const DAYS_BACK = 3, DAYS_FWD = 7, CELL = 58;
+const DAYS_BACK = 15, DAYS_FWD = 30, CELL = 58; // a full month of fixtures ahead, two weeks of results behind
 const DN = { ar: ['أحد', 'إثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], fr: ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'], en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] };
 
 const noon = (k) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + k); return d; };
@@ -294,6 +294,7 @@ function DayStrip({ offset, onChange }) {
           <Pressable onPress={() => onChange(k)} style={[st.day, { backgroundColor: on ? c.acc : c.card, borderColor: on ? c.acc : c.line }]}>
             <Text numberOfLines={1} style={{ color: on ? '#fff' : c.muted, fontSize: 11, fontWeight: '700' }}>{top}</Text>
             <Text style={{ color: on ? '#fff' : c.ink, fontSize: 18, fontWeight: '800', marginTop: -2 }}>{d.getDate()}</Text>
+            <Text numberOfLines={1} style={{ color: on ? "rgba(255,255,255,.85)" : c.muted, fontSize: 10, marginTop: -3 }}>{shortDate(d, lang).split(" ").slice(1).join(" ")}</Text>
           </Pressable>
         );
       }}
