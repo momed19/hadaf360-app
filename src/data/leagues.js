@@ -51,7 +51,8 @@ export function leagueRegion(L, lang, tn) {
   const c = CN[L.id]; if (c) return c[LI[lang] || 1];
   const r = RG[L.g] || RG.world; return r[(LI[lang] || 1) - 1];
 }
-export const leagueFlag = (L) => (L && L.fl ? L.fl : L && CN[L.id] ? 'https://a.espncdn.com/i/teamlogos/countries/500/' + CN[L.id][0] + '.png' : '');
+// Android cannot draw SVG flags in <Image>: use the competition logo (PNG) instead
+export const leagueFlag = (L) => (L && L.fl && !/\.svg($|\?)/i.test(L.fl) ? L.fl : L && L.other ? '' : L && CN[L.id] ? 'https://a.espncdn.com/i/teamlogos/countries/500/' + CN[L.id][0] + '.png' : '');
 export function leagueLogo(L) {
   if (L && L.other) return 'https://media.api-sports.io/football/leagues/' + L.af + '.png';
   if (!L || !L.lo) return '';

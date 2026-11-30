@@ -29,7 +29,7 @@ export default function Intro({ tagline, onDone }) {
       Animated.timing(ball, { toValue: 1, duration: 420, easing: Easing.in(Easing.quad), useNativeDriver: true }),
       Animated.parallel([
         Animated.timing(pulse, { toValue: 1, duration: 600, easing: Easing.out(Easing.quad), useNativeDriver: true }),
-        Animated.spring(word, { toValue: 1, friction: 7, tension: 70, useNativeDriver: true }),
+        Animated.timing(word, { toValue: 1, duration: 450, easing: Easing.out(Easing.back(1.4)), useNativeDriver: true }),
         Animated.timing(tag, { toValue: 1, duration: 500, delay: 220, useNativeDriver: true })
       ]),
       Animated.delay(420),
@@ -48,6 +48,7 @@ export default function Intro({ tagline, onDone }) {
   const ballScale = ball.interpolate({ inputRange: [0, 0.85, 1], outputRange: [1.3, 1, 1] });
   const pulseScale = pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.3] });
   const pulseOp = pulse.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.55, 0] });
+  const wordOp = word.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1], extrapolate: 'clamp' });
   const wordY = word.interpolate({ inputRange: [0, 1], outputRange: [26, 0] });
   const tagY = tag.interpolate({ inputRange: [0, 1], outputRange: [10, 0] });
   const outOp = out.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
@@ -76,7 +77,7 @@ export default function Intro({ tagline, onDone }) {
             </Svg>
           </Animated.View>
         </View>
-        <Animated.View style={{ opacity: word, transform: [{ translateY: wordY }], marginTop: 18 }}>
+        <Animated.View style={{ opacity: wordOp, transform: [{ translateY: wordY }], marginTop: 18 }}>
           <Text style={st.word}>Hadaf <Text style={{ color: ACC }}>360</Text></Text>
         </Animated.View>
         <Animated.View style={{ opacity: tag, transform: [{ translateY: tagY }] }}>

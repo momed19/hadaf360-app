@@ -4,6 +4,7 @@ import { I18nManager, View, Pressable } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { Ionicons } from '@expo/vector-icons';
 import Intro from './src/components/Intro';
+import Guard from './src/components/Guard';
 import SideMenu from './src/components/SideMenu';
 import { LogoMark } from './src/components/Poster';
 import Text, { cairo } from './src/components/Text';
@@ -104,7 +105,7 @@ function Root() {
         <Stack.Screen name="Dream" component={Dream} options={{ title: '' }} />
       </Stack.Navigator>
       <GoalAlerts navigation={navRef} />
-      {intro ? <Intro tagline={t('tagline')} onDone={() => setIntro(false)} /> : null}
+      {intro ? <Guard quiet onError={() => setIntro(false)}><Intro tagline={t('tagline')} onDone={() => setIntro(false)} /></Guard> : null}
     </NavigationContainer>
   );
 }
@@ -116,7 +117,7 @@ export default function App() {
   if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#001E28' }} />;
   return (
     <SafeAreaProvider>
-      <AppProvider><Root /></AppProvider>
+      <AppProvider><Guard><Root /></Guard></AppProvider>
     </SafeAreaProvider>
   );
 }
