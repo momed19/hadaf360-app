@@ -5,6 +5,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { Ionicons } from '@expo/vector-icons';
 import Intro from './src/components/Intro';
 import Guard from './src/components/Guard';
+import { D, initDiag, crumb, resetDiag } from './src/diag';
+import { ScrollView, Text as RNText } from 'react-native';
 import SideMenu from './src/components/SideMenu';
 import { LogoMark } from './src/components/Poster';
 import Text, { cairo } from './src/components/Text';
@@ -88,7 +90,7 @@ function Tabs() {
 
 function Root() {
   const { c, t } = useApp();
-  const [intro, setIntro] = useState(true);
+  const [intro, setIntro] = useState(D.level < 2);
   const base = c.dark ? DarkTheme : DefaultTheme;
   const theme = { ...base, colors: { ...base.colors, primary: c.acc, background: c.bg, card: c.card, text: c.ink, border: c.line } };
   return (
@@ -105,16 +107,37 @@ function Root() {
         <Stack.Screen name="Dream" component={Dream} options={{ title: '' }} />
       </Stack.Navigator>
       <GoalAlerts navigation={navRef} />
-      {intro ? <Guard quiet onError={() => setIntro(false)}><Intro tagline={t('tagline')} onDone={() => setIntro(false)} /></Guard> : null}
+      {intro ? <Guard quiet onError={() => setIntro(false)}><Intro tagline={t('tagline')} onDone={() => { crumb('intro done'); setIntro(false); }} /></Guard> : null}
     </NavigationContainer>
   );
 }
 
 export default function App() {
   const [fontsLoaded] = useFonts({ Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800ExtraBold });
-  useEffect(() => { initAds(); }, []);
-  useEffect(() => { if (fontsLoaded) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded]);
-  if (!fontsLoaded) return <View style={{ flex: 1, backgroundColor: '#001E28' }} />;
+
+  const [diag, setDiag] = useState(0); // 0 loading, 1 show crash report, 2 go
+  useEffect(() => { initDiag().then(() => { setDiag(D.crashed ? 1 : 2); if (D.level < 1) { crumb('ads init'); initAds(); } }); }, []);
+  useEffect(() => { if (fontsLoaded && diag) SplashScreen.hideAsync().catch(() => {}); }, [fontsLoaded, diag]);
+  if (!fontsLoaded || !diag) return <View style={{ flex: 1, backgroundColor: '#001E28' }} />;
+  if (diag === 1) {
+    const off = ['—', 'الإعلانات', 'الإعلانات + الافتتاحية', 'الإعلانات + الافتتاحية + بطولات العالم + أعلى الصفحة'][D.level];
+    return (
+      <View style={{ flex: 1, backgroundColor: '#001E28', padding: 20, paddingTop: 60 }}>
+        <RNText style={{ color: '#fff', fontSize: 20, fontWeight: 'bold', textAlign: 'center' }}>Hadaf 360 · تقرير</RNText>
+        <RNText style={{ color: '#FFB400', fontSize: 14, textAlign: 'center', marginTop: 8 }}>توقف التطبيق في المرة السابقة. صوّر هذه الشاشة وأرسلها.</RNText>
+        <RNText style={{ color: '#fff', fontSize: 14, textAlign: 'center', marginTop: 6 }}>المستوى {D.level} — تم إيقاف: {off}</RNText>
+        <ScrollView style={{ marginTop: 14, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 12 }} contentContainerStyle={{ padding: 12 }}>
+          <RNText style={{ color: '#ffb3c6', fontSize: 12.5 }}>{D.prevTrail.join('\n') || '(no trail)'}</RNText>
+        </ScrollView>
+        <Pressable onPress={() => setDiag(2)} style={{ marginTop: 14, backgroundColor: '#FF0046', borderRadius: 12, padding: 13, alignItems: 'center' }}>
+          <RNText style={{ color: '#fff', fontWeight: 'bold', fontSize: 15 }}>متابعة</RNText>
+        </Pressable>
+        <Pressable onPress={() => { resetDiag(); setDiag(2); }} style={{ marginTop: 8, padding: 10, alignItems: 'center' }}>
+          <RNText style={{ color: 'rgba(255,255,255,.6)', fontSize: 13 }}>إعادة الضبط</RNText>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <SafeAreaProvider>
       <AppProvider><Guard><Root /></Guard></AppProvider>

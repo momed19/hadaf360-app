@@ -10,6 +10,7 @@ import { teamName } from '../data/names';
 import { day, dropDay, allDay } from '../data/api';
 import { LeagueIcon, Crest, row } from '../components/ui';
 import { GOLD } from '../theme';
+import { D, crumb } from '../diag';
 
 // these API-Football ids are competitions we already show with full details
 const MINE = { 1: 1, 2: 1, 4: 1, 6: 1, 7: 1, 12: 1, 17: 1, 18: 1, 20: 1, 39: 1, 61: 1, 78: 1, 135: 1, 140: 1, 200: 1, 301: 1, 305: 1, 307: 1 };
@@ -38,10 +39,11 @@ export default function TodayScreen({ navigation }) {
       if (fresh) dropDay(L, date);
       let list = [];
       try { list = await day(L, date); } catch (e) { list = []; }
+      crumb('day ' + L.id + ' ' + list.length);
       setRes((r) => ({ ...r, [L.id]: list }));
       setDone(++n);
     }));
-    const world = allDay(date, fresh).then((l) => setOthers(l || [])).catch(() => setOthers([]));
+    const world = D.level >= 3 ? Promise.resolve(setOthers([])) : allDay(date, fresh).then((l) => { crumb('world ' + (l || []).length); setOthers(l || []); }).catch((e) => { crumb('world err ' + (e && e.message)); setOthers([]); });
     await Promise.all([own, world]);
   }, [date]);
 
@@ -85,6 +87,7 @@ export default function TodayScreen({ navigation }) {
     return { sections: out, liveCount: lc, motd: best };
   }, [res, others, pins, filter, isFav]); // eslint-disable-line react-hooks/exhaustive-deps
   live.current = liveCount;
+  crumb('render ' + sections.length + ' sections, motd ' + (motd ? motd.lg : '-'));
   const loading = done < LEAGUES.length || others === null;
 
   const go = (m) => navigation.navigate('Match', { lg: m.lg, id: m.id });
@@ -93,8 +96,16 @@ export default function TodayScreen({ navigation }) {
 
   const header = (
     <View>
-      {motd && filter === 'all' ? <Motd m={motd} tick={tick} onPress={() => go(motd)} /> : null}
-      <DayStrip offset={offset} onChange={setOffset} />
+      {motd && filter === 'all' && D.level < 3 ? <Motd m={motd} tick={tick} onPress={() => go(motd)} /> : null}
+      {D.level < 3 ? <DayStrip offset={offset} onChange={setOffset} /> : (
+        <View style={[st.filters, { flexDirection: row(rtl) }]}>
+          {[[-1, t('yesterday')], [0, t('today')], [1, t('tomorrow')]].map(([k, label]) => (
+            <Pressable key={k} onPress={() => setOffset(k)} style={[st.fBtn, { backgroundColor: offset === k ? c.acc : c.card, borderColor: c.line }]}>
+              <Text style={{ color: offset === k ? '#fff' : c.ink, fontWeight: '700', fontSize: 13 }}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       <View style={[st.filters, { flexDirection: row(rtl) }]}>
         {FILTERS.map(([k, label]) => {
           const on = filter === k;

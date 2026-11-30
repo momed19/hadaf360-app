@@ -5,6 +5,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Path, G } from 'react-native-svg';
 import Text from './Text';
 import { ACC, NAVY } from '../theme';
+import { crumb } from '../diag';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const R = 48, C = 2 * Math.PI * R, DASH = C * 0.83, SIZE = 120;
@@ -35,8 +36,10 @@ export default function Intro({ tagline, onDone }) {
       Animated.delay(420),
       Animated.timing(out, { toValue: 1, duration: 380, easing: Easing.in(Easing.quad), useNativeDriver: true })
     ]);
+    crumb('intro start');
+    const ids = [700, 1150, 1300, 1600, 2000].map((ms) => setTimeout(() => crumb('intro ' + ms + 'ms'), ms));
     anim.start(finish);
-    return () => anim.stop();
+    return () => { ids.forEach(clearTimeout); anim.stop(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dashOffset = draw.interpolate({ inputRange: [0, 1], outputRange: [DASH, 0] });

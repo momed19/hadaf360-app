@@ -2,6 +2,7 @@
 // The native module is missing in Expo Go / Snack, so everything degrades to "no ads" there.
 import React from 'react';
 import { View } from 'react-native';
+import { D, crumb } from './diag';
 
 let M = null;
 try { M = require('react-native-google-mobile-ads'); } catch (e) { M = null; }
@@ -28,7 +29,7 @@ function loadInter() {
   if (!M || inter) return;
   try {
     inter = M.InterstitialAd.createForAdRequest(unit('inter'), REQ);
-    inter.addAdEventListener(M.AdEventType.LOADED, () => { loaded = true; });
+    inter.addAdEventListener(M.AdEventType.LOADED, () => { loaded = true; crumb('inter loaded'); });
     inter.addAdEventListener(M.AdEventType.CLOSED, () => { loaded = false; lastShown = Date.now(); try { inter.load(); } catch (e) { /* ignore */ } });
     inter.addAdEventListener(M.AdEventType.ERROR, () => { loaded = false; });
     inter.load();
@@ -43,11 +44,11 @@ export function maybeInter() {
 }
 
 export function AdBanner() {
-  if (!M || !M.BannerAd) return null;
+  if (!M || !M.BannerAd || D.level >= 1) return null;
   const { BannerAd, BannerAdSize } = M;
   return (
     <View style={{ alignItems: 'center', backgroundColor: 'transparent' }}>
-      <BannerAd unitId={unit('banner')} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} requestOptions={REQ} />
+      <BannerAd unitId={unit('banner')} size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER} requestOptions={REQ} onAdLoaded={() => crumb('banner loaded')} onAdFailedToLoad={(e) => crumb('banner fail ' + (e && e.code))} />
     </View>
   );
 }
