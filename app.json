@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "منى البوز ستوديو",
+    "slug": "mona-studio",
+    "scheme": "monastudio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0C0A12",
+    "ios": { "bundleIdentifier": "com.monaelbouz.studio", "infoPlist": { "ITSAppUsesNonExemptEncryption": false, "NSPhotoLibraryUsageDescription": "لاختيار الصور والخلفيات.", "NSPhotoLibraryAddUsageDescription": "لحفظ التصاميم في المعرض." } },
+    "android": {
+      "package": "com.monaelbouz.studio",
+      "versionCode": 1,
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#0C0A12" },
+      "permissions": ["READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO"]
+    },
+    "plugins": [
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 220, "backgroundColor": "#0C0A12" }],
+      ["expo-image-picker", { "photosPermission": "لاختيار الصور والخلفيات." }],
+      ["expo-media-library", { "savePhotosPermission": "لحفظ التصاميم في المعرض.", "isAccessMediaLocationEnabled": true }],
+      "expo-secure-store"
+    ],
+    "owner": "lhadaf360"
+  }
+}
