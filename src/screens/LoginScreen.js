@@ -16,7 +16,7 @@ export default function LoginScreen({ navigation }) {
     <View style={{ flex: 1, backgroundColor: C.bg, justifyContent: 'center', padding: 26 }}>
       <View style={{ alignItems: 'center', marginBottom: 26 }}>
         <Image source={require('../../assets/icon.png')} style={{ width: 92, height: 92, borderRadius: 22 }} />
-        <Text style={{ fontSize: 24, fontWeight: '900', marginTop: 12 }}>منى البوز ستوديو</Text>
+        <Text style={{ fontSize: 24, fontWeight: '900', marginTop: 12 }}>مولات البوز ستوديو</Text>
         <Text style={{ color: C.mut, marginTop: 4 }}>{first ? 'أنشئ رمز الدخول' : 'أدخل رمز الدخول'}</Text>
       </View>
       <TextInput value={pin} onChangeText={(t) => { setP(t); setErr(''); }} keyboardType="number-pad" secureTextEntry maxLength={8} placeholder="الرمز" placeholderTextColor={C.mut}

@@ -47,7 +47,7 @@ var D = {
   body:'', bodySize:0.04, bodyColor:'#F3EEF8', bodyX:0.5, bodyY:0.93,
   logoImg:null, logoSize:0.16, logoX:0.12, logoY:0.08,
   dateOn:true, dateX:0.88, dateY:0.08, dateColor:'#FFFFFF',
-  tags:'#منى_البوز #أخبار', tagsOn:true
+  tags:'#مولات_البوز #أخبار', tagsOn:true
 };
 var SIZES={ '1x1':[1080,1080], '4x5':[1080,1350], '9x16':[1080,1920] };
 var CATS=[['عاجل','#E11D48'],['رياضة','#16A34A'],['مشاهير','#9333EA'],['تيك توك','#0EA5E9'],['دولي','#2563EB'],['ترفيه','#DB2777'],['فن','#F59E0B'],['اقتصاد','#0D9488']];

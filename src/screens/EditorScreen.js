@@ -44,9 +44,9 @@ export default function EditorScreen() {
         if (m.mode === 'save') {
           const perm = await MediaLibrary.requestPermissionsAsync(); if (!perm.granted) { Alert.alert('الإذن', 'نحتاج إذن الحفظ.'); return; }
           const asset = await MediaLibrary.createAssetAsync(path);
-          try { const alb = await MediaLibrary.getAlbumAsync('منى البوز'); if (alb) { await MediaLibrary.addAssetsToAlbumAsync([asset], alb, false); } else { await MediaLibrary.createAlbumAsync('منى البوز', asset, false); } } catch (x) { /* */ }
+          try { const alb = await MediaLibrary.getAlbumAsync('مولات البوز'); if (alb) { await MediaLibrary.addAssetsToAlbumAsync([asset], alb, false); } else { await MediaLibrary.createAlbumAsync('مولات البوز', asset, false); } } catch (x) { /* */ }
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-          Alert.alert('✅ تم', 'تم حفظ التصميم في المعرض (ألبوم «منى البوز»).');
+          Alert.alert('✅ تم', 'تم حفظ التصميم في المعرض (ألبوم «مولات البوز»).');
         } else {
           if (await Sharing.isAvailableAsync()) { await Sharing.shareAsync(path, { mimeType: 'image/jpeg', dialogTitle: 'مشاركة إلى إنستغرام' }); } else { Alert.alert('المشاركة غير متاحة'); }
         }
