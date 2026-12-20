@@ -36,7 +36,7 @@ export default function MeScreen() {
           </Row>
         </Glass>
 
-        <Section icon="star" title="قيّم صفحة منى البوز">
+        <Section icon="star" title="قيّم صفحة مولات البوز">
           <Row style={{ justifyContent: 'center', marginVertical: 6 }}>
             {[5, 4, 3, 2, 1].map((n) => <Pressable key={n} hitSlop={6} onPress={() => { tap(); setStars(n); setSent(false); }} style={{ marginHorizontal: 5 }}><Ionicons name={n <= stars ? 'star' : 'star-outline'} size={36} color={n <= stars ? C.gold : C.mut} /></Pressable>)}
           </Row>
@@ -65,14 +65,14 @@ export default function MeScreen() {
           <GradBtn small title="جرّب إشعار دابا" icon="notifications" onPress={async () => { const t = await registerPush(prefs.sound); if (t === null) { Alert.alert('الإشعارات', 'خاصك تسمح للتطبيق بالإشعارات من الإعدادات'); } testNotification(prefs.sound).catch(() => {}); }} style={{ marginTop: 12 }} colors={['#3A2A4E', '#2A1E3A']} />
         </Section>
 
-        <Section icon="logo-instagram" title="منى البوز على إنستغرام">
+        <Section icon="logo-instagram" title="مولات البوز على إنستغرام">
           <T size={13} color={C.mut}>تابع الصفحة الرسمية باش ما يفوتك حتى خبر</T>
           <GradBtn title={'@' + ig} icon="logo-instagram" onPress={openInstagram} style={{ marginTop: 10 }} />
           <GradBtn small title="شارك التطبيق مع صحابك" icon="share-social" colors={['#3A2A4E', '#2A1E3A']} style={{ marginTop: 10 }}
-            onPress={() => Share.share({ message: 'نصّب تطبيق منى البوز وتبّع أخبار الترفيه والمشاهير والترند أول بأول 📲\nhttps://www.instagram.com/' + ig + '/' }).catch(() => {})} />
+            onPress={() => Share.share({ message: 'نصّب تطبيق مولات البوز وتبّع أخبار الترفيه والمشاهير والترند أول بأول 📲\nhttps://www.instagram.com/' + ig + '/' }).catch(() => {})} />
         </Section>
 
-        <T size={11} color={C.mut} center style={{ marginTop: 18 }}>منى البوز · الإصدار {(Constants.expoConfig && Constants.expoConfig.version) || '1.0.0'}</T>
+        <T size={11} color={C.mut} center style={{ marginTop: 18 }}>مولات البوز · الإصدار {(Constants.expoConfig && Constants.expoConfig.version) || '1.0.0'}</T>
       </ScrollView>
     </View>
   );

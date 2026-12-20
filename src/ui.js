@@ -49,7 +49,7 @@ export function Art({ post, height = 220, big, radius = 18 }) {
       <View style={{ position: 'absolute', width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.05)', bottom: -50, right: -30 }} />
       {post.type === 'video' ? <PlayDot /> : null}
       <T w="k" size={big ? 26 : 20} color="#fff" numberOfLines={big ? 6 : 4} style={{ textShadowColor: 'rgba(0,0,0,0.35)', textShadowRadius: 8 }}>{post.title}</T>
-      <T w="b" size={11} color="rgba(255,255,255,0.75)" style={{ marginTop: 6 }}>@منى_البوز</T>
+      <T w="b" size={11} color="rgba(255,255,255,0.75)" style={{ marginTop: 6 }}>@مولات_البوز</T>
     </LinearGradient>
   );
 }
@@ -60,7 +60,7 @@ const PlayDot = () => (
 );
 
 export function sharePost(post, ig) {
-  Share.share({ message: post.title + '\n\n' + (post.body ? post.body.slice(0, 200) + '…\n\n' : '') + 'عبر تطبيق منى البوز — تابعونا: https://www.instagram.com/' + ig + '/' }).catch(() => {});
+  Share.share({ message: post.title + '\n\n' + (post.body ? post.body.slice(0, 200) + '…\n\n' : '') + 'عبر تطبيق مولات البوز — تابعونا: https://www.instagram.com/' + ig + '/' }).catch(() => {});
 }
 
 export function Actions({ post }) {
@@ -87,7 +87,7 @@ export function PostCard({ post, onOpen }) {
       <Row style={{ marginBottom: 10 }}>
         <LinearGradient colors={GRAD} style={{ width: 38, height: 38, borderRadius: 19, padding: 2 }}><View style={{ flex: 1, borderRadius: 17, backgroundColor: C.bg2, alignItems: 'center', justifyContent: 'center' }}><T w="k" size={15} color="#fff" center>م</T></View></LinearGradient>
         <View style={{ marginRight: 10, flex: 1 }}>
-          <Row><T w="b" size={14}>منى البوز</T><Ionicons name="checkmark-circle" size={14} color="#3D9BFF" style={{ marginRight: 4 }} /></Row>
+          <Row><T w="b" size={14}>مولات البوز</T><Ionicons name="checkmark-circle" size={14} color="#3D9BFF" style={{ marginRight: 4 }} /></Row>
           <T size={11} color={C.mut}>{ago(post.time)}{post.demo ? ' · تجريبي' : ''}</T>
         </View>
         <Badge cat={post.cat} small />
@@ -124,7 +124,7 @@ export function EndCard() {
         <View style={{ borderRadius: 24, backgroundColor: 'rgba(12,10,18,0.88)', padding: 22, alignItems: 'center' }}>
           <T size={36} center>✨</T>
           <T w="k" size={20} center>وصلتي لآخر الأخبار</T>
-          <T size={14} color={C.mut} center style={{ marginTop: 6 }}>لا تنسى تتابع منى البوز على إنستغرام وتدير لايك باش يوصلك كلشي أول بأول</T>
+          <T size={14} color={C.mut} center style={{ marginTop: 6 }}>لا تنسى تتابع مولات البوز على إنستغرام وتدير لايك باش يوصلك كلشي أول بأول</T>
           <GradBtn title={'تابع @' + ig} icon="logo-instagram" onPress={openInstagram} style={{ marginTop: 16, alignSelf: 'stretch' }} />
         </View>
       </LinearGradient>

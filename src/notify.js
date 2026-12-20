@@ -25,7 +25,7 @@ export async function setupChannels() {
   if (Platform.OS !== 'android') { return; }
   for (const s of SOUNDS) {
     await Notifications.setNotificationChannelAsync(channelOf(s.id), {
-      name: 'أخبار منى — ' + s.ar, importance: Notifications.AndroidImportance.MAX, sound: s.id + '.wav',
+      name: 'أخبار مولات البوز — ' + s.ar, importance: Notifications.AndroidImportance.MAX, sound: s.id + '.wav',
       vibrationPattern: [0, 180, 90, 180], lightColor: '#C9305E', lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     }).catch(() => {});
   }
@@ -60,7 +60,7 @@ export async function previewSound(id) {
 
 export async function testNotification(sound) {
   await Notifications.scheduleNotificationAsync({
-    content: { title: '📰 منى البوز', body: 'هكذا غادي يوصلك الإشعار ملي منى تنشر خبر جديد', sound: (FILES[sound] ? sound : 'mona_signature') + '.wav', data: { test: true } },
+    content: { title: '📰 مولات البوز', body: 'هكذا غادي يوصلك الإشعار ملي مولات البوز تنشر خبر جديد', sound: (FILES[sound] ? sound : 'mona_signature') + '.wav', data: { test: true } },
     trigger: Platform.OS === 'android' ? { channelId: channelOf(sound), seconds: 1, type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL } : { seconds: 1, type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL },
   });
 }

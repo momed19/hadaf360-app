@@ -41,7 +41,7 @@ export default function StoryScreen({ route, navigation }) {
           </View>))}</Row>
         <Row style={{ marginTop: 12 }}>
           <LinearGradient colors={GRAD} style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><T w="k" size={14} color="#fff" center>م</T></LinearGradient>
-          <View style={{ marginRight: 8, flex: 1 }}><T w="b" size={14} color="#fff">منى البوز · {s.title}</T><T size={11} color="rgba(255,255,255,0.7)">{ago(s.time)}</T></View>
+          <View style={{ marginRight: 8, flex: 1 }}><T w="b" size={14} color="#fff">مولات البوز · {s.title}</T><T size={11} color="rgba(255,255,255,0.7)">{ago(s.time)}</T></View>
           <Pressable hitSlop={12} onPress={() => navigation.goBack()}><Ionicons name="close" size={30} color="#fff" /></Pressable>
         </Row>
       </View>
@@ -52,7 +52,7 @@ export default function StoryScreen({ route, navigation }) {
       {!s.img ? <View pointerEvents="none" style={{ position: 'absolute', top: '32%', left: 26, right: 26 }}><T w="k" size={30} color="#fff" center style={{ lineHeight: 48 }}>{s.text}</T></View>
         : s.text ? <View pointerEvents="none" style={{ position: 'absolute', bottom: ins.bottom + 110, left: 20, right: 20 }}><T w="b" size={20} color="#fff" center>{s.text}</T></View> : null}
       <View style={{ paddingHorizontal: 20, paddingBottom: ins.bottom + 20 }}>
-        <GradBtn title="تابع منى على إنستغرام" icon="logo-instagram" onPress={openInstagram} />
+        <GradBtn title="تابع مولات البوز على إنستغرام" icon="logo-instagram" onPress={openInstagram} />
       </View>
     </View>
   );

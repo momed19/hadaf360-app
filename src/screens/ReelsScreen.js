@@ -21,7 +21,7 @@ export default function ReelsScreen() {
   if (!vids.length) {
     return <View style={{ flex: 1, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', padding: 30 }}>
       <Ionicons name="film-outline" size={54} color={C.mut} /><T w="b" size={18} center style={{ marginTop: 10 }}>الريلزات غادي تبان هنا</T>
-      <T color={C.mut} center>ملي منى تنشر فيديو جديد</T>
+      <T color={C.mut} center>ملي مولات البوز تنشر فيديو جديد</T>
       <GradBtn title="شوف الريلزات فإنستغرام" icon="logo-instagram" onPress={openInstagram} style={{ marginTop: 18 }} /></View>;
   }
   return (
@@ -60,7 +60,7 @@ function Reel({ post, H, W, play, near }) {
         <Side icon="logo-instagram" label="تابع" onPress={openInstagram} />
       </View>
       <View style={{ position: 'absolute', right: 16, left: 80, bottom: 104 }} pointerEvents="none">
-        <Row><T w="b" size={15} color="#fff">منى البوز</T><Ionicons name="checkmark-circle" size={14} color="#3D9BFF" style={{ marginRight: 4 }} /><T size={12} color="rgba(255,255,255,0.7)" style={{ marginRight: 8 }}>{ago(post.time)}</T></Row>
+        <Row><T w="b" size={15} color="#fff">مولات البوز</T><Ionicons name="checkmark-circle" size={14} color="#3D9BFF" style={{ marginRight: 4 }} /><T size={12} color="rgba(255,255,255,0.7)" style={{ marginRight: 8 }}>{ago(post.time)}</T></Row>
         <View style={{ marginVertical: 6 }}><Badge cat={post.cat} small /></View>
         <T w="b" size={15} color="#fff" numberOfLines={3}>{post.title}</T>
       </View>

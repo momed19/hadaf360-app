@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "منى البوز",
+    "name": "مولات البوز",
     "slug": "mona-app",
     "scheme": "monaapp",
     "version": "1.0.0",
@@ -9,18 +9,63 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0C0A12",
     "owner": "lhadaf360",
-    "ios": { "bundleIdentifier": "com.monaelbouz.app", "supportsTablet": false, "infoPlist": { "ITSAppUsesNonExemptEncryption": false, "LSApplicationQueriesSchemes": ["instagram"] } },
+    "ios": {
+      "bundleIdentifier": "com.monaelbouz.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": [
+          "instagram"
+        ]
+      }
+    },
     "android": {
       "package": "com.monaelbouz.app",
-      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#9B2A6E" },
-      "permissions": ["POST_NOTIFICATIONS", "VIBRATE"]
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#9B2A6E"
+      },
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "VIBRATE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "plugins": [
-      ["expo-splash-screen", { "image": "./assets/splash.png", "resizeMode": "contain", "backgroundColor": "#0C0A12", "imageWidth": 220 }],
-      ["expo-notifications", { "icon": "./assets/adaptive-icon.png", "color": "#C9305E", "sounds": ["./assets/sounds/mona_signature.wav", "./assets/sounds/mona_crystal.wav", "./assets/sounds/mona_breaking.wav", "./assets/sounds/mona_pop.wav", "./assets/sounds/mona_calm.wav"] }],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0C0A12",
+          "imageWidth": 220
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/adaptive-icon.png",
+          "color": "#C9305E",
+          "sounds": [
+            "./assets/sounds/mona_signature.wav",
+            "./assets/sounds/mona_crystal.wav",
+            "./assets/sounds/mona_breaking.wav",
+            "./assets/sounds/mona_pop.wav",
+            "./assets/sounds/mona_calm.wav"
+          ]
+        }
+      ],
       "expo-video",
       "expo-audio",
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "dfc69d50-b846-43a6-a1a9-f6b687f69e04"
+      }
+    }
   }
 }

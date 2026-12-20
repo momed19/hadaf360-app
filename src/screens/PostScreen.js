@@ -23,7 +23,7 @@ export default function PostScreen({ route, navigation }) {
           {post.body ? <T size={16} color="#DCD3E8" style={{ marginTop: 12, lineHeight: 30 }}>{post.body}</T> : null}
           {post.demo ? <Glass style={{ padding: 10, marginTop: 14 }}><T size={12} color={C.mut}>هادا منشور تجريبي باش تشوف شكل التطبيق.</T></Glass> : null}
           <Actions post={post} />
-          <GradBtn title="تابع منى على إنستغرام" icon="logo-instagram" onPress={openInstagram} style={{ marginTop: 22 }} />
+          <GradBtn title="تابع مولات البوز على إنستغرام" icon="logo-instagram" onPress={openInstagram} style={{ marginTop: 22 }} />
         </View>
       </ScrollView>
       <Pressable onPress={() => navigation.goBack()} style={{ position: 'absolute', top: ins.top + 8, right: 14 }}>

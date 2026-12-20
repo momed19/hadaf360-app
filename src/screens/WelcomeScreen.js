@@ -24,7 +24,7 @@ export default function WelcomeScreen({ navigation }) {
       <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
         <View style={{ alignItems: 'center', marginBottom: 26 }}>
           <Image source={require('../../assets/icon.png')} style={{ width: 104, height: 104, borderRadius: 28 }} />
-          <T w="k" size={32} center style={{ marginTop: 14 }}>منى البوز</T>
+          <T w="k" size={32} center style={{ marginTop: 14 }}>مولات البوز</T>
           <T size={14} color={C.mut} center>الترفيه · المشاهير · التيك توك · الرياضة · الدولي</T>
         </View>
         <Glass style={{ padding: 18, borderRadius: 26 }}>

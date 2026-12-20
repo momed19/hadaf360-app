@@ -39,7 +39,7 @@ export default function HomeScreen({ navigation }) {
         })}
       </ScrollView>
       {offline ? <Glass style={{ marginHorizontal: 14, marginBottom: 12, padding: 10, borderColor: 'rgba(245,193,78,0.4)' }}><Row><Ionicons name="cloud-offline-outline" size={16} color={C.gold} /><T size={12} color={C.gold} style={{ marginRight: 6, flex: 1 }}>ما كاينش الاتصال — كتشوف آخر أخبار محفوظة</T></Row></Glass> : null}
-      {feed && feed.page && feed.page.demo ? <T size={11} color={C.mut} center style={{ marginBottom: 10 }}>محتوى تجريبي — غادي يتبدّل بالأخبار الحقيقية ملي منى تبدا تنشر من الستوديو</T> : null}
+      {feed && feed.page && feed.page.demo ? <T size={11} color={C.mut} center style={{ marginBottom: 10 }}>محتوى تجريبي — غادي يتبدّل بالأخبار الحقيقية ملي مولات البوز تبدا تنشر من الستوديو</T> : null}
     </View>
   );
 
@@ -48,7 +48,7 @@ export default function HomeScreen({ navigation }) {
       <Blobs />
       <Row style={{ paddingTop: ins.top + 6, paddingHorizontal: 16, paddingBottom: 6 }}>
         <View style={{ flex: 1 }}>
-          <T w="k" size={24}>منى البوز</T>
+          <T w="k" size={24}>مولات البوز</T>
           <T size={11} color={C.mut} style={{ marginTop: -4 }}>{(feed && feed.page && feed.page.tagline) || 'أخبار الترفيه والمشاهير والترند'}</T>
         </View>
         <Pressable onPress={() => { tap(); openInstagram(); }} style={{ marginLeft: 6 }}><Glass style={{ width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="logo-instagram" size={21} color={C.ink} /></Glass></Pressable>
@@ -71,7 +71,7 @@ export default function HomeScreen({ navigation }) {
             <View style={{ backgroundColor: C.bg2, borderRadius: 26, padding: 24, alignItems: 'center' }}>
               <LinearGradient colors={GRAD} style={{ width: 74, height: 74, borderRadius: 37, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="heart" size={36} color="#fff" /></LinearGradient>
               <T w="k" size={21} center style={{ marginTop: 14 }}>لا تنسى الإعجاب بالصفحة 💜</T>
-              <T size={14} color={C.mut} center style={{ marginTop: 6 }}>إلا عجبوك الأخبار، تابع منى البوز على إنستغرام وشارك التطبيق مع صحابك</T>
+              <T size={14} color={C.mut} center style={{ marginTop: 6 }}>إلا عجبوك الأخبار، تابع مولات البوز على إنستغرام وشارك التطبيق مع صحابك</T>
               <GradBtn title="تابع على إنستغرام" icon="logo-instagram" onPress={() => { setNudge(false); openInstagram(); }} style={{ alignSelf: 'stretch', marginTop: 18 }} />
               <Pressable onPress={() => setNudge(false)} style={{ marginTop: 12, padding: 6 }}><T color={C.mut} center>من بعد</T></Pressable>
             </View>
