@@ -7,7 +7,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { C, GRAD, CAT_COLORS } from '../theme';
 import { useApp, ago } from '../data';
-import { T, Row, GradBtn } from '../ui';
+import { T, Row, GradBtn, Avatar } from "../ui";
 
 const DUR = 6000;
 export default function StoryScreen({ route, navigation }) {
@@ -40,7 +40,7 @@ export default function StoryScreen({ route, navigation }) {
             <Animated.View style={{ position: 'absolute', right: 0, top: 0, bottom: 0, backgroundColor: '#fff', width: k < i ? '100%' : k > i ? '0%' : prog.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }} />
           </View>))}</Row>
         <Row style={{ marginTop: 12 }}>
-          <LinearGradient colors={GRAD} style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' }}><T w="k" size={14} color="#fff" center>م</T></LinearGradient>
+          <Avatar size={36} />
           <View style={{ marginRight: 8, flex: 1 }}><T w="b" size={14} color="#fff">مولات البوز · {s.title}</T><T size={11} color="rgba(255,255,255,0.7)">{ago(s.time)}</T></View>
           <Pressable hitSlop={12} onPress={() => navigation.goBack()}><Ionicons name="close" size={30} color="#fff" /></Pressable>
         </Row>

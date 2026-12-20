@@ -8,7 +8,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '../theme';
 import { useApp, ago } from '../data';
-import { T, Row, Badge, GradBtn, sharePost, tap } from '../ui';
+import { T, Row, Badge, GradBtn, sharePost, tap, Avatar } from "../ui";
 
 export default function ReelsScreen() {
   const { feed, openInstagram } = useApp();
@@ -60,7 +60,7 @@ function Reel({ post, H, W, play, near }) {
         <Side icon="logo-instagram" label="تابع" onPress={openInstagram} />
       </View>
       <View style={{ position: 'absolute', right: 16, left: 80, bottom: 104 }} pointerEvents="none">
-        <Row><T w="b" size={15} color="#fff">مولات البوز</T><Ionicons name="checkmark-circle" size={14} color="#3D9BFF" style={{ marginRight: 4 }} /><T size={12} color="rgba(255,255,255,0.7)" style={{ marginRight: 8 }}>{ago(post.time)}</T></Row>
+        <Row><Avatar size={30} /><T w="b" size={15} color="#fff" style={{ marginRight: 8 }}>مولات البوز</T><Ionicons name="checkmark-circle" size={14} color="#3D9BFF" style={{ marginRight: 4 }} /><T size={12} color="rgba(255,255,255,0.7)" style={{ marginRight: 8 }}>{ago(post.time)}</T></Row>
         <View style={{ marginVertical: 6 }}><Badge cat={post.cat} small /></View>
         <T w="b" size={15} color="#fff" numberOfLines={3}>{post.title}</T>
       </View>

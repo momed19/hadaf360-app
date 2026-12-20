@@ -85,7 +85,7 @@ export function PostCard({ post, onOpen }) {
   return (
     <Glass style={{ marginHorizontal: 14, marginBottom: 16, padding: 12 }}>
       <Row style={{ marginBottom: 10 }}>
-        <LinearGradient colors={GRAD} style={{ width: 38, height: 38, borderRadius: 19, padding: 2 }}><View style={{ flex: 1, borderRadius: 17, backgroundColor: C.bg2, alignItems: 'center', justifyContent: 'center' }}><T w="k" size={15} color="#fff" center>م</T></View></LinearGradient>
+        <Avatar size={38} />
         <View style={{ marginRight: 10, flex: 1 }}>
           <Row><T w="b" size={14}>مولات البوز</T><Ionicons name="checkmark-circle" size={14} color="#3D9BFF" style={{ marginRight: 4 }} /></Row>
           <T size={11} color={C.mut}>{ago(post.time)}{post.demo ? ' · تجريبي' : ''}</T>
@@ -129,5 +129,17 @@ export function EndCard() {
         </View>
       </LinearGradient>
     </View>
+  );
+}
+
+/** the page's profile photo in a gradient ring (feed page.avatar overrides the bundled one) */
+const AV = require('../assets/avatar.png');
+export function Avatar({ size = 38 }) {
+  const { feed } = useApp();
+  const uri = feed && feed.page && feed.page.avatar;
+  return (
+    <LinearGradient colors={GRAD} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={{ width: size, height: size, borderRadius: size / 2, padding: 2 }}>
+      <Image source={uri ? { uri } : AV} placeholder={AV} style={{ flex: 1, borderRadius: size / 2, backgroundColor: C.bg2 }} contentFit="cover" />
+    </LinearGradient>
   );
 }

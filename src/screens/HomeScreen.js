@@ -6,7 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { C, GRAD, CATS, CAT_COLORS } from '../theme';
 import { useApp } from '../data';
-import { T, Row, Glass, PostCard, AdCard, EndCard, GradBtn, tap } from '../ui';
+import { T, Row, Glass, PostCard, AdCard, EndCard, GradBtn, tap, Avatar } from "../ui";
 
 export default function HomeScreen({ navigation }) {
   const { feed, loading, offline, refresh, prefs, openInstagram } = useApp();
@@ -47,7 +47,8 @@ export default function HomeScreen({ navigation }) {
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Blobs />
       <Row style={{ paddingTop: ins.top + 6, paddingHorizontal: 16, paddingBottom: 6 }}>
-        <View style={{ flex: 1 }}>
+        <Avatar size={44} />
+        <View style={{ flex: 1, marginRight: 10 }}>
           <T w="k" size={24}>مولات البوز</T>
           <T size={11} color={C.mut} style={{ marginTop: -4 }}>{(feed && feed.page && feed.page.tagline) || 'أخبار الترفيه والمشاهير والترند'}</T>
         </View>
