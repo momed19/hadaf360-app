@@ -4,6 +4,7 @@ import { View, FlatList, Pressable, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import Embed from "../Embed";
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { C } from '../theme';
@@ -15,7 +16,7 @@ export default function ReelsScreen() {
   const { height: H, width: W } = useWindowDimensions();
   const focused = useIsFocused();
   const [active, setActive] = useState(0);
-  const vids = useMemo(() => ((feed && feed.posts) || []).filter((p) => p.type === 'video' && p.video).sort((a, b) => Date.parse(b.time) - Date.parse(a.time)), [feed]);
+  const vids = useMemo(() => ((feed && feed.posts) || []).filter((p) => p.type === "video" && (p.video || p.embed)).sort((a, b) => Date.parse(b.time) - Date.parse(a.time)), [feed]);
   const onView = useRef(({ viewableItems }) => { if (viewableItems[0]) { setActive(viewableItems[0].index); } }).current;
 
   if (!vids.length) {
@@ -37,7 +38,7 @@ export default function ReelsScreen() {
 function Reel({ post, H, W, play, near }) {
   const { prefs, toggle, ig, openInstagram } = useApp();
   const ins = useSafeAreaInsets();
-  const player = useVideoPlayer(near ? post.video : null, (p) => { p.loop = true; p.muted = false; });
+  const player = useVideoPlayer(near && post.video ? post.video : null, (p) => { p.loop = true; p.muted = false; });
   const [muted, setMuted] = useState(false);
   useEffect(() => { if (!player) { return; } try { if (play) { player.play(); } else { player.pause(); } } catch (e) { /* */ } }, [play, player]);
   const liked = !!prefs.likes[post.id];
@@ -49,8 +50,8 @@ function Reel({ post, H, W, play, near }) {
   );
   return (
     <View style={{ width: W, height: H }}>
-      {near ? <VideoView player={player} style={{ position: 'absolute', width: W, height: H }} contentFit="cover" nativeControls={false} /> : null}
-      <Pressable style={{ position: 'absolute', width: W, height: H }} onPress={() => { const m = !muted; setMuted(m); try { player.muted = m; } catch (e) { /* */ } }} />
+      {post.embed ? (play ? <Embed uri={post.embed} autoplay style={{ position: "absolute", width: W, height: H }} /> : null) : near ? <VideoView player={player} style={{ position: 'absolute', width: W, height: H }} contentFit="cover" nativeControls={false} /> : null}
+      {post.embed ? null : <Pressable style={{ position: "absolute", width: W, height: H }} onPress={() => { const m = !muted; setMuted(m); try { player.muted = m; } catch (e) { /* */ } }} />}
       <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.45)', 'transparent', 'transparent', 'rgba(0,0,0,0.75)']} style={{ position: 'absolute', width: W, height: H }} />
       <Row style={{ position: 'absolute', top: ins.top + 10, right: 16, left: 16 }} pointerEvents="none"><T w="k" size={20} color="#fff">ريلز</T><View style={{ flex: 1 }} />{muted ? <Ionicons name="volume-mute" size={22} color="#fff" /> : null}</Row>
       <View style={{ position: 'absolute', left: 12, bottom: 120 }}>

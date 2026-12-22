@@ -3,7 +3,7 @@
     "name": "مولات البوز",
     "slug": "mona-app",
     "scheme": "monaapp",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -20,7 +20,7 @@
       }
     },
     "android": {
-      "package": "com.monaelbouz.app",
+      "package": "com.monaelbouz.app", "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#9B2A6E"

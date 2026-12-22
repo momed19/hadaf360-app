@@ -3,7 +3,8 @@ import React from 'react';
 import { View, ScrollView, Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useVideoPlayer, VideoView } from 'expo-video';
+import { useVideoPlayer, VideoView } from "expo-video";
+import Embed from "../Embed";
 import { C } from '../theme';
 import { useApp, ago } from '../data';
 import { T, Row, Glass, Art, Badge, Actions, GradBtn } from '../ui';
@@ -16,7 +17,7 @@ export default function PostScreen({ route, navigation }) {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: ins.bottom + 30 }}>
-        {post.type === 'video' && post.video ? <Player uri={post.video} /> : <View style={{ padding: 14, paddingTop: ins.top + 56 }}><Art post={post} height={340} big /></View>}
+        {post.embed ? <View style={{ paddingTop: ins.top + 56 }}><Embed uri={post.embed} style={{ width: "100%", height: 420, flex: 0 }} /></View> : post.type === "video" && post.video ? <Player uri={post.video} /> : <View style={{ padding: 14, paddingTop: ins.top + 56 }}><Art post={post} height={340} big /></View>}
         <View style={{ paddingHorizontal: 18, paddingTop: post.type === 'video' ? 16 : 4 }}>
           <Row><Badge cat={post.cat} /><View style={{ flex: 1 }} /><T size={12} color={C.mut}>{ago(post.time)}</T></Row>
           <T w="k" size={23} style={{ marginTop: 12 }}>{post.title}</T>

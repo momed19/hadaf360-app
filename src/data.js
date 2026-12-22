@@ -4,6 +4,8 @@ import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FEED_URL, DEFAULT_IG } from './config';
 import { DEMO_FEED } from './demo';
+import { fromBlogger } from "./blog";
+import { catName } from "./theme";
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -28,6 +30,14 @@ export function AppProvider({ children }) {
       if (!r.ok) { throw new Error('http ' + r.status); }
       const j = await r.json();
       if (!j || !Array.isArray(j.posts)) { throw new Error('bad feed'); }
+      const blog = j.page && j.page.blog;
+      if (blog) {   // the website is the source of posts; the demo content disappears with the first article
+        const ctl2 = new AbortController(); const tm2 = setTimeout(() => ctl2.abort(), 15000);
+        const b = await fetch(blog.replace(/\/+$/, "") + "/feeds/posts/default?alt=json&max-results=60&t=" + Date.now(), { signal: ctl2.signal }); clearTimeout(tm2);
+        if (!b.ok) { throw new Error("blog " + b.status); }
+        const f = fromBlogger(await b.json());
+        if (f.posts.length || f.stories.length) { j.posts = f.posts; j.stories = f.stories.map((s) => ({ ...s, title: catName(s.cat) })); j.page.demo = false; }
+      }
       setFeed(j); setOffline(false); AsyncStorage.setItem(K.feed, JSON.stringify(j)).catch(() => {});
     } catch (e) {
       setOffline(true); setFeed((f) => f || DEMO_FEED);

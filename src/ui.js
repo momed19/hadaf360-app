@@ -60,7 +60,7 @@ const PlayDot = () => (
 );
 
 export function sharePost(post, ig) {
-  Share.share({ message: post.title + '\n\n' + (post.body ? post.body.slice(0, 200) + '…\n\n' : '') + 'عبر تطبيق مولات البوز — تابعونا: https://www.instagram.com/' + ig + '/' }).catch(() => {});
+  Share.share({ message: post.title + '\n\n' + (post.body ? post.body.slice(0, 200) + '…\n\n' : '') + (post.url ? post.url + '\n\n' : '') + 'عبر تطبيق مولات البوز — تابعونا: https://www.instagram.com/' + ig + '/' }).catch(() => {});
 }
 
 export function Actions({ post }) {
