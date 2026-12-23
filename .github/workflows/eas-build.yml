@@ -1,11 +1,19 @@
-# Builds the Mona App app on Expo's servers (EAS). Run it from the "Actions" tab → "Build app" → "Run workflow".
-# Needs the repository secret EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+# Builds the Moulat Lbuzz app.
+#   where = github : builds the APK on the GitHub runner (free, no Expo build quota) and publishes it as a pre-release
+#   where = expo   : builds on Expo's servers (monthly quota)
+# Both sign with the key stored on Expo. Needs the repository secret EXPO_TOKEN.
 name: Build app
 on:
   workflow_dispatch:
     inputs:
+      where:
+        description: "github or expo"
+        required: true
+        default: github
+        type: choice
+        options: [github, expo]
       profile:
-        description: "preview = APK to install on your phone, production = AAB for Google Play"
+        description: "preview = APK, production = AAB for Google Play"
         required: true
         default: preview
         type: choice
@@ -21,11 +29,16 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
       - uses: expo/expo-github-action@v8
         with:
           eas-version: latest
@@ -34,16 +47,17 @@ jobs:
         run: npm install
       - name: Align package versions with the Expo SDK
         run: npx expo install --fix || true
-      - name: Link the EAS project (first run only)
-        run: |
-          if ! grep -q '"projectId"' app.json; then
-            eas init --non-interactive --force
-            git config user.name "goldvision-bot"
-            git config user.email "actions@users.noreply.github.com"
-            git add app.json
-            git commit -m "Link EAS project" || true
-            git push || true
-          fi
-      - name: Build on EAS (signing key already stored on Expo servers)
-        timeout-minutes: 15
+      - name: Build on Expo
+        if: inputs.where == 'expo'
         run: eas build --platform ${{ inputs.platform }} --profile ${{ inputs.profile }} --non-interactive --no-wait
+      - name: Build on this runner
+        if: inputs.where == 'github'
+        run: eas build --local --platform android --profile preview --non-interactive --output "$GITHUB_WORKSPACE/moulat-lbuzz.apk"
+      - name: Publish the APK (pre-release, so it never becomes "latest")
+        if: inputs.where == 'github'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./app.json').expo.version")
+          gh release delete "moulat-lbuzz-v$V" --yes --cleanup-tag || true
+          gh release create "moulat-lbuzz-v$V" moulat-lbuzz.apk --prerelease --latest=false --target "$GITHUB_SHA" --title "Moulat Lbuzz $V" --notes "Android APK"
